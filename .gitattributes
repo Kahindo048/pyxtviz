@@ -1,0 +1,10 @@
+# Text files are stored and checked out with LF on every system (lesson of pyxtpanel: a Windows
+# checkout in CRLF broke a test that compared bytes).
+* text=auto eol=lf
+
+# Binary files: never converted.
+*.png binary
+*.pdf binary
+*.svg text
+*.gz binary
+*.whl binary

@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "pyxtviz: panel-data visualisation in Python"
+type: software
+version: 0.0.1
+license: MIT
+authors:
+  - family-names: Kahindo
+    given-names: Frederick
+repository-code: "https://github.com/Kahindo048/pyxtviz"
+keywords:
+  - econometrics
+  - panel data
+  - visualization

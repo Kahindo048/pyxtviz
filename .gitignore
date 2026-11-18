@@ -1,0 +1,26 @@
+# environnements et caches
+.venv/
+.venv-*/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.import_linter_cache/
+.hypothesis/
+.coverage
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# figures produites en local (la galerie publiée est dans docs/gallery/)
+/out/
+/*.png
+/*.pdf
+
+# editeurs et systeme
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

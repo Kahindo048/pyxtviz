@@ -1,0 +1,6 @@
+# Source distribution: the package (src/), and the texts a packager or a reader needs.
+# The tests, the tools and the generated gallery stay in the repository.
+include LICENSE NOTICE.md README.md CHANGELOG.md CITATION.cff CONTRIBUTING.md
+include ARCHITECTURE.md PLAN.md CATALOGUE.md CONTEXTE.md ETAT_DES_LIEUX.md
+recursive-include docs *.md
+global-exclude *.py[cod] __pycache__ *.log

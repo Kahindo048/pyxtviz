@@ -1,0 +1,56 @@
+# Contributing
+
+The design is in [ARCHITECTURE.md](ARCHITECTURE.md), the work plan in [PLAN.md](PLAN.md), the list of figures in [CATALOGUE.md](CATALOGUE.md), and the background of the project in [CONTEXTE.md](CONTEXTE.md).
+
+## Set up
+
+```bash
+py -3.12 -m venv .venv && .venv\Scripts\activate
+pip install -e ".[dev]"
+pre-commit install
+```
+
+To work against the development version of the foundation, install it from its folder (`pip install -e ../pyxt/pyxtpanel`) after the project install.
+
+## Workflow (decided 18/11/2026)
+
+**All the code is written on a branch**, never on `main`:
+
+1. `git switch -c dev/0.1.0` (one branch per planned version, or per item of the plan);
+2. commit on the branch, push, open a **pull request**: the CI runs (12 jobs);
+3. merge into `main` only when every check is green;
+4. a release is a tag on `main`: see [docs/RELEASING.md](docs/RELEASING.md).
+
+## Before every commit
+
+```bash
+ruff check . && ruff format .
+mypy
+lint-imports
+pytest
+python -m tools.avancement --write   # after ticking an item of PLAN.md
+```
+
+A tick in `PLAN.md` needs evidence: a test that passes, or a result that can be read (as in `pyxtpanel`).
+
+## Adding a figure (one file, no existing file modified)
+
+The figure is first a line of [CATALOGUE.md](CATALOGUE.md) and an item of the plan, then (once block C of the plan exists):
+
+```bash
+python -m tools.nouveau graphique NAME --famille F
+```
+
+The generator creates the module in `kinds/<family>/`, its computation function in `data/`, its test and its gallery line. A figure is accepted when: its computation is tested against `pyxtpanel`, pandas or Stata where an equivalent exists; its drawing is checked by structure (elements drawn, labels, limits); it works with `ax=`, in French and in English, and on a large panel.
+
+## Rules in one screen
+
+1. **One line for a finished figure, full control afterwards**: sensible defaults, the same option names everywhere, matplotlib objects returned.
+2. **Layers import downward only**, and sibling figures do not import each other (`lint-imports`).
+3. **Computation never imports matplotlib** (`data/` is pure numpy and pandas).
+4. **Only the public API of `pyxtpanel`** is used; what is missing is added there (plan block B), not worked around here.
+5. **Nothing leaks into matplotlib's global settings**: themes are applied in a context.
+6. **Randomness** only through an explicit `numpy.random.Generator` or a `seed` option.
+7. **Errors** derive from `PyxtpanelError`; no `print` outside the explicit rendering.
+8. **Messages and labels** exist in French and English.
+9. Commits follow the conventional format: `feat:`, `fix:`, `perf:`, `test:`, `docs:`, `refactor:`, `chore:`.
