@@ -1,40 +1,102 @@
 # Contrat entre `pyxtviz` et `pyxtpanel`
 
-Ce document définit ce que `pyxtviz` attend de `pyxtpanel` (bloc B du plan). **C'est une proposition de départ** : le point B.1.1 (audit) la confirme ou la corrige, et le point B.1.2 la réalise dans `pyxtpanel`. Tout le travail de ce bloc se fait **dans le dépôt `pyxtpanel`**, sur une branche `dev/0.0.2`, jamais directement sur `main`.
+Ce document définit ce que `pyxtviz` attend de `pyxtpanel` (bloc B du plan). **Les sections 2 et 3 sont le résultat de l'audit B.1.1** (fait le 18/11/2026 par lecture du code de `pyxtpanel` 0.0.1, branche `dev/0.0.2` ; **rien n'a été exécuté ni modifié dans `pyxtpanel`**). La forme de B.1.2 a été **validée par l'utilisateur le 18/11/2026** (section 3.2) ; les sections 4 à 6 (point d'entrée, versions) restent des propositions, à valider avant B.1.3. Tout le travail de ce bloc se fait **dans le dépôt `pyxtpanel`**, sur une branche `dev/0.0.2`, jamais directement sur `main`.
 
 ## 1. Principe
 
-`pyxtviz` n'utilise **que l'API publique** de `pyxtpanel`. Si un besoin n'y est pas, on l'ajoute à `pyxtpanel` de façon générale et documentée, puis `pyxtviz` s'en sert ; on ne va pas lire un attribut privé (`_registry`, `panel.axis`…) par commodité. Raisons : `pyxtpanel` est la fondation de quatre paquets ; son API est protégée par une photographie testée ; un contournement ici casserait silencieusement à la prochaine version de la fondation.
+`pyxtviz` n'utilise **que l'API publique** de `pyxtpanel`. Si un besoin n'y est pas, on l'ajoute à `pyxtpanel` de façon générale et documentée, puis `pyxtviz` s'en sert ; on ne va pas lire un attribut privé (`_registry`, `_i18n`…) par commodité. Raisons : `pyxtpanel` est la fondation de quatre paquets ; son API est protégée par une photographie testée (`tests/contract/api_snapshot.json`) ; un contournement ici casserait silencieusement à la prochaine version de la fondation.
 
-## 2. Ce que `pyxtviz` lit d'un panel
+**Définition de « public »** retenue pour l'audit : ce qui figure dans la photographie de l'API (`names`, `functions`, `panel_data_methods`, `panel_arrays_fields`), plus `pyxtpanel.contract` (`CONTRACT_VERSION`, `PanelArrays`). Un attribut documenté dans une docstring mais absent de la photographie est classé « **documenté, non protégé** » : il marche, mais rien n'empêche un changement.
 
-Le panel est un `PanelData` (ou tout objet qui respecte le protocole `PanelLike`). Besoins, d'après l'audit des figures actuelles (voir [MIGRATION_DEPUIS_PYXTPANEL.md](MIGRATION_DEPUIS_PYXTPANEL.md), section 2) :
+## 2. Audit : ce que le module `plot/` lit de la fondation
 
-| Besoin | Aujourd'hui dans `pyxtpanel` | À rendre public (proposition) |
+Source : relecture de `src/pyxtpanel/plot/` (`_spec.py`, `_data.py`, `style.py`, `kinds/*.py`), de `panel/base.py`, `panel/index.py`, `panel/arrays.py`, `time/axis.py`, `ops/frame.py`, `_registry.py`, `_i18n/__init__.py`, `_config.py`, `api/functions.py` (`PanelLike`) et de la photographie de l'API.
+
+### 2.1 Le panel
+
+| Ce que la figure lit | Où | Statut | Remplacement public, ou action |
+|---|---|---|---|
+| `panel.n_units`, `n_obs`, `n_periods`, `delta`, `counts`, `unit_labels`, `t_min`, `t_max`, `id_name`, `time_name` | `lines`, `attrition`, `states`… | **public** (propriétés de `PanelBase` ; `id_name`, `time_name`, `n_units`, `n_obs`, `arrays` sont dans `PanelLike`) | rien |
+| `panel.index.offsets`, `.unit`, `.rank`, `.unit_labels`, `.source_row` (≈ 20 lectures : `lines`, `participation`, `states`, `scatter`, `distribution`, `attrition`, `_data.py`) | `panel.index` | **documenté, non protégé** (champ de `PanelBase`, absent de `PanelLike` et de la photographie) | **déjà couvert par `panel.arrays(colonnes)`**, public et versionné : `offsets`, `unit_labels`, `unit_of_row` (= `index.unit`), `time_index` (= `index.rank`), `source_row`, `valid`, `delta`. Aucun ajout nécessaire pour ces cinq lectures : seule la reprise du code (D.1.2) change. |
+| `panel.axis.freq`, `.values(rangs)`, `.datetimes(rangs)`, `.labels(rangs)` (≈ 8 lectures : `lines`, `attrition`, `participation`, `states`, `_data.time_values`) | `panel.axis` (classe `TimeAxis`) | **documenté, non protégé** ; **rien d'équivalent dans le contrat de tableaux** : `time_index` donne des rangs, pas des dates | **À RENDRE PUBLIC** (voir 2.4 : le seul vrai manque côté panel) |
+| `panel.frame.columns` (test d'existence d'une colonne dans `term_columns`) | `ops/frame.py` | interne à `term_columns` | non utilisé directement par `plot/` |
+
+### 2.2 Les colonnes et les opérateurs
+
+| Ce que la figure lit | Statut | Remplacement public, ou action |
 |---|---|---|
-| Nom de l'identifiant et du temps | attributs du panel | `panel.id_name`, `panel.time_name` (à vérifier : déjà publics ?) |
-| Nombre d'unités, de lignes, de périodes | `n_units`, `n_obs`, `n_periods` (publics) | rien |
-| Étiquettes des unités | `index.unit_labels` | `panel.unit_labels` (existe dans la liste des méthodes publiques ; à confirmer) |
-| Code de l'unité de chaque ligne triée ; limites des unités (`offsets`) | `index.unit`, `index.counts` | un objet `panel.layout` en lecture seule : `unit_codes`, `offsets`, `period_ranks`, `source_row` |
-| Calendrier : valeurs entières ou dates de chaque période, fréquence, libellés | `axis.values(ranks)`, `axis.datetimes(ranks)`, `axis.freq`, `axis.labels` | un objet `panel.calendar` public avec les mêmes méthodes |
-| Lire une colonne, ou un terme d'opérateur (`"L.x"`, `"D.x"`) | `ops.frame.term_columns`, `panel.arrays(...)` | `panel.column(name)` / `panel.arrays([...])` (le second est déjà public) |
-| Moyennes par unité, écarts au sein | `describe.corr.unit_means` ; `panel.between(...)`, `panel.within(...)` (publics) | rien |
-| Résultats de description et d'exploration | `xtsum`, `xtcorr`, `xttrans`, `attrition`, `balance_cost`, `gap_types`, `usable_equations`, `spells`, `event_time`, `within_outliers`, `level_shifts`, `missing_report`, `autocorr` (méthodes de `PanelData`) | rien |
-| Résultats des tests | `TestResult` (`details`, `statistic`, `pvalue`…), `run_test`, `list_tests` (publics) | rien |
+| `ops.frame.term_columns(panel, "L.x")` : tableau `(n_obs, k)` trié, pour un nom **ou un terme Stata** (`lines`, `scatter`, `distribution`) | **privé** (module interne) | `panel.arrays([...])` ne lit que des **colonnes** du cadre, pas des termes ; `panel.operate(termes)` est public mais renvoie un `DataFrame` dans l'ordre du cadre déclaré, pas l'ordre trié. Contournement possible : `operate` puis réordonner par `arrays.source_row`, ce qui est lourd et se répète dans chaque graphique. **À RENDRE PUBLIC** : un lecteur de termes (2.4, besoin n° 2) |
+| `panel.arrays.sorted_columns(panel, [var])` (`states`, `_data`) | **privé** | `panel.arrays([var]).values[:, 0]` : public, équivalent (même tri, mêmes `NaN`) |
+| `describe.corr.unit_means(unit, n, x)` (`scatter`) | **privé** | dix lignes de `numpy.bincount` ; à **recopier** dans `pyxtviz.data._common` (pas un besoin de la fondation) |
+| `panel.between(...)`, `panel.within(...)`, `group_mean`, `lag`, `diff`… | **public** (méthodes de `PanelData`) | rien |
 
-## 3. Ce que `pyxtviz` utilise de l'infrastructure
+### 2.3 Les résultats de calcul
 
-| Besoin | Aujourd'hui | À rendre public (proposition) |
+| Import actuel | Statut | Remplacement public |
 |---|---|---|
-| Registre de types nommés avec spécification | `pyxtpanel._registry.Registry` | `pyxtpanel.extend.Registry` |
-| Messages français et anglais | `pyxtpanel._i18n.register(domain, table)` et `message(key, **fields)` | `pyxtpanel.extend.register_messages`, `message` |
-| Langue courante | `pyxtpanel._config.get_options().lang` ; `xt.set_options(lang=...)` (public) | `pyxtpanel.get_options()` (à vérifier) |
-| Erreurs | `PyxtpanelError`, `SpecificationError`, `DataError`, `DeclarationError` (publics) | rien |
-| Alias de types (`Lang`, `FloatArray`, `IntArray`) | `pyxtpanel._types` | `pyxtpanel.extend` ou `pyxtpanel.typing` |
+| `describe.trans.xttrans`, `describe.attrition.attrition`, `explore.balance.balance_cost` | modules internes, mais **les mêmes fonctions sont publiques** (`pyxtpanel.xttrans`, `.attrition`, `.balance_cost` et méthodes de `PanelData`) | utiliser les fonctions publiques ; **à vérifier en D.1.2 que le type de retour est identique** (non vérifié par l'audit) |
+| `xtsum`, `xtcorr`, `gap_types`, `usable_equations`, `spells`, `event_time`, `within_outliers`, `level_shifts`, `missing_report`, `autocorr`, `TestResult`, `run_test`, `list_tests` | **publics** | rien (besoins des vagues 1 à 3, non audités ici faute de code existant) |
 
-Proposition de forme : **un seul module public `pyxtpanel.extend`** qui réexporte ces éléments avec leur contrat de version (`EXTEND_VERSION = 1`, comme `CONTRACT_VERSION` pour les tableaux). Un test de photographie le protège.
+### 2.4 Résultat : les seuls vrais manques côté panel
+
+1. **Le calendrier** (`axis.freq`, `values`, `datetimes`, `labels`) : indispensable à tout axe de temps, donc à presque tous les graphiques. Aujourd'hui `TimeAxis` est atteignable par `panel.axis` mais ni protégé ni dans `PanelLike`.
+2. **Un lecteur de variables ou termes** (`"L.x"`, `"D.x"`) qui renvoie le tableau trié : sert à `lines`, `scatter`, `distribution` et servira à `lag_scatter`, `growth_distribution`, `cross_corr`…
+
+Tout le reste (index, offsets, étiquettes, rangs, colonnes triées) est **déjà couvert** par `panel.arrays(...)` et les propriétés publiques.
+
+## 3. Audit : ce que `plot/` utilise de l'infrastructure
+
+| Import actuel | Fréquence | Statut | Action |
+|---|---:|---|---|
+| `pyxtpanel._i18n.register`, `.message` (+ `all_keys`, `has_language`, `fields_of` pour les méta-tests de bilinguisme) | 9 modules | **privé** | **À RENDRE PUBLIC** |
+| `pyxtpanel._registry.Registry` | 1 (`_spec.py`) | **privé** | **À RENDRE PUBLIC** |
+| `pyxtpanel._types` : `Lang`, `FloatArray`, `IntArray` | 9 modules | **privé** | **À RENDRE PUBLIC** (types seulement) |
+| `pyxtpanel._signature.reason`, `.accepted` (messages d'erreur d'un appel mal formé ; **non commité**, ajouté dans `dev/0.0.2` avec le correctif du `TypeError` brut de `plot("states")`) | 1 | **privé, nouveau** | **À RENDRE PUBLIC** (le dispatcher de `pyxtviz` en a besoin, voir C.2.1) ou recopier ; à trancher en B.1.2 |
+| `pyxtpanel._config.get_options` | 1 | privé, **mais public sous un autre chemin** (`pyxtpanel.get_options`, dans la photographie) | utiliser `pyxtpanel.get_options()` : aucun ajout |
+| `pyxtpanel._errors.SpecificationError` (et les autres) | 4 | privé, **mais public** (`pyxtpanel.SpecificationError`…) | utiliser le chemin public : aucun ajout |
+| `pyxtpanel.panel.base.PanelBase` (annotations de type, 10 modules) | 10 | interne | annoter avec `pyxtpanel.PanelData` ou `PanelLike`. **`PanelLike` est trop étroit** (pas de calendrier) : l'élargir (2.4, besoin n° 1) |
+| `pyxtpanel.plot.style.latin_modern`, `rc_params`, `save_figure`… | — | code du module `plot/` lui-même | **migré dans `pyxtviz`** (D.1.2), pas un besoin de la fondation |
+
+### 3.1 Bilan : ce que le bloc B doit livrer (et rien de plus)
+
+| # | À rendre public dans `pyxtpanel` | Forme proposée |
+|---|---|---|
+| 1 | Calendrier (`freq`, `values`, `datetimes`, `labels`) | propriété publique `panel.calendar` (même objet que `panel.axis`, documenté, dans la photographie et dans `PanelLike`) |
+| 2 | Lecteur de variables et de termes triés | `panel.term_arrays(items)` → `(noms, tableau trié)` (même comportement que `term_columns`), dans la photographie |
+| 3 | Registre | `pyxtpanel.extend.Registry` |
+| 4 | Messages français et anglais | `pyxtpanel.extend.register_messages`, `message`, `all_keys`, `has_language`, `fields_of` |
+| 5 | Types | `pyxtpanel.extend.Lang`, `FloatArray`, `IntArray` |
+| 6 | Messages d'un appel mal formé | `pyxtpanel.extend.call_error_reason`, `accepted_arguments` (ou copie dans `pyxtviz` : à trancher) |
+| 7 | Version du contrat | `pyxtpanel.extend.EXTEND_VERSION = 1` |
+
+### 3.2 Forme validée de B.1.2 (validée par l'utilisateur le 18/11/2026, « je valide » : les six recommandations ci-dessous)
+
+Tout est **additif** : aucun nom existant ne change, `CONTRACT_VERSION` reste à 1, les 8 figures de `pyxtpanel` restent telles quelles.
+
+| # | Décision | Forme retenue |
+|---|---|---|
+| 1 | Module | `pyxtpanel.extend` (public, couche haute d'import-linter comme `pyxtpanel.contract`) |
+| 2 | Calendrier | objet dédié en lecture seule `panel.calendar` devant `TimeAxis` (qui garde ses méthodes internes) : `kind`, `freq`, `delta`, `n_steps`, `values(positions)`, `datetimes(positions)`, `labels(positions)`, `positions_of(values)` ; `positions` = `PanelArrays.time_index` (vérifié : `arrays.py:246`) ; `datetimes` sur un axe entier lève une `TimeAxisError` bilingue (aujourd'hui un `assert` dans `TimeAxis.datetimes`) |
+| 3 | Lecture de termes | **nouvelle méthode** `panel.term_arrays(items)` qui renvoie le **même objet `PanelArrays`** (noms canoniques dans `columns`) ; `arrays` n'est pas modifié ; pas d'option `where` (sa sémantique avec les retards serait ambiguë) |
+| 4 | `PanelLike` | **non élargi** (il sert à des `isinstance`) ; nouveau protocole `ExtendedPanelLike` (`PanelLike` + `calendar` + `term_arrays`) dans `extend` |
+| 5 | Messages d'appel mal formé | **publics** : `call_reason(signature, error)` et `call_arguments(signature)` (= `_signature.reason` et `.accepted`) |
+| 6 | Noms | `register_messages` (pas `register`), `message`, `message_keys`, `has_language`, `message_fields` |
+
+Surface de `pyxtpanel.extend` : `EXTEND_VERSION = 1`, `Registry`, les cinq fonctions de messages, `Lang`, `LANGUAGES`, `FloatArray`, `IntArray`, `BoolArray`, `call_reason`, `call_arguments`, `ExtendedPanelLike`.
+
+**À savoir** : (a) la photographie actuelle (`tools/snapshot_api.py`) ne relève que les fonctions, les méthodes de `PanelData` (`inspect.isfunction`, donc **pas les propriétés**) et les champs de `PanelArrays` ; elle doit être étendue (sections `extend` et `calendar`, propriétés de `PanelData`), sinon `panel.calendar` ne serait pas protégé ; (b) les messages de `pyxtviz` ont leur propre préfixe (`viz.`) et leur propre méta-test de bilinguisme ; (c) le test de bilinguisme de `pyxtpanel` ne parcourt que ses modules.
+
+**Preuves exigées avant de cocher B.1.2** : chaque réexport est le même objet que l'interne ; `calendar` donne les mêmes résultats que `axis` sur un panel entier, daté et `Period` avec trous ; `term_arrays(["x"]).values` égale `arrays(["x"]).values`, et `term_arrays(["x", "L.x", "D.x"])` égale `operate` réordonné par `source_row` ; `import pyxtpanel.extend` n'importe pas matplotlib ; la suite de `pyxtpanel`, la photographie et import-linter restent verts.
+
+**Prérequis (état au 18/11/2026)** : le dépôt `pyxtpanel` (branche `dev/0.0.2`) contient des modifications non commitées qui ne sont pas de cette session (une vingtaine de fichiers au premier relevé, plus de 80 ensuite, dont `panel/base.py`, `api/functions.py`, `time/axis.py`, `pyproject.toml`) ; B.1.2 ne commence que quand elles sont commitées ou écartées par l'utilisateur, pour ne pas mélanger deux chantiers dans les mêmes fichiers.
+
+Ce qui **ne** change **pas** : `panel.arrays`, `PanelArrays`, `CONTRACT_VERSION`, les fonctions de description et de test, les erreurs, `get_options`/`set_options`. Les propositions du premier jet de ce document qui sont **abandonnées** par l'audit : un objet `panel.layout` (déjà couvert par `panel.arrays`), et `panel.unit_labels` « à confirmer » (confirmé : public).
+
+**Limites de l'audit** : fait par lecture, sans exécuter `pyxtpanel` ; il ne couvre que ce que les 8 figures existantes lisent. Les besoins des 78 graphiques à venir (par exemple lire des résidus ou des valeurs ajustées passés par l'utilisateur, `K.1.3`) pourront ajouter des points ; chaque graphique le vérifie à son tour.
 
 ## 4. Découverte des figures : le point d'entrée
+
+*(Proposition, à valider avant B.1.3.)*
 
 `PanelData.plot(kind, **options)` et `pyxtpanel.plot.plot(panel, kind, **options)` doivent trouver les graphiques de `pyxtviz` sans que `pyxtpanel` l'importe.
 
@@ -66,8 +128,8 @@ def plot(panel, kind, **options):
 
 ## 6. Ordre de travail
 
-1. **B.1.1** : l'audit, en lisant `pyxtpanel/src/pyxtpanel/plot/` et en listant, pour chaque attribut ou module privé utilisé, s'il doit devenir public ou être remplacé par une méthode existante. Mettre ce document à jour.
-2. **B.1.2** : implémenter dans `pyxtpanel` (branche `dev/0.0.2`) : module `pyxtpanel.extend`, `panel.layout`, `panel.calendar`, tests, photographie de l'API, documentation (partie 8 de sa documentation, « Authors of estimation packages », peut être complétée pour les auteurs de paquets compagnons).
+1. **B.1.1** : l'audit. **Fait** (sections 2 et 3).
+2. **B.1.2** : implémenter dans `pyxtpanel` (branche `dev/0.0.2`) les 7 éléments du bilan 3.1 selon la forme validée en 3.2 : module `pyxtpanel.extend`, `panel.calendar`, `panel.term_arrays`, tests, photographie de l'API étendue, documentation (partie 8 de sa documentation, « Authors of estimation packages », complétée pour les auteurs de paquets compagnons). **Forme validée le 18/11/2026 ; le code attend que l'arbre de travail de `pyxtpanel` soit propre** (voir « Prérequis » en 3.2).
 3. **B.1.3** : points d'entrée.
 4. En parallèle, bloc C de `pyxtviz` contre la branche de `pyxtpanel` (`pip install -e ../pyxt/pyxtpanel`).
 5. **B.1.4 à B.2.1** : après la publication de `pyxtviz` 0.1.0, l'extra `plot` de `pyxtpanel`, les alias de compatibilité, la publication de `pyxtpanel`.

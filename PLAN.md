@@ -17,9 +17,9 @@ Calculé à partir des cases cochées (`python -m tools.avancement --write`). «
 
 | Bloc | Fait | Total | Avancement | En attente |
 |---|---:|---:|---|---:|
-| A. Gouvernance, dépôt et outils | 4 | 10 | `████░░░░░░` 40 % | 4 |
-| B. Prérequis dans `pyxtpanel` | 0 | 7 | `░░░░░░░░░░` 0 % | 0 |
-| C. Noyau de `pyxtviz` | 0 | 16 | `░░░░░░░░░░` 0 % | 0 |
+| A. Gouvernance, dépôt et outils | 5 | 10 | `█████░░░░░` 50 % | 4 |
+| B. Prérequis dans `pyxtpanel` | 1 | 7 | `█░░░░░░░░░` 14 % | 0 |
+| C. Noyau de `pyxtviz` | 1 | 18 | `█░░░░░░░░░` 6 % | 0 |
 | D. Migration des figures existantes depuis `pyxtpanel` | 1 | 5 | `██░░░░░░░░` 20 % | 0 |
 | E. Structure et qualité des données | 0 | 8 | `░░░░░░░░░░` 0 % | 0 |
 | F. Distributions et variation | 0 | 11 | `░░░░░░░░░░` 0 % | 0 |
@@ -29,8 +29,8 @@ Calculé à partir des cases cochées (`python -m tools.avancement --write`). «
 | J. Événements et traitement | 0 | 10 | `░░░░░░░░░░` 0 % | 0 |
 | K. Diagnostics et tests | 0 | 12 | `░░░░░░░░░░` 0 % | 0 |
 | L. Validation, documentation et publication | 0 | 14 | `░░░░░░░░░░` 0 % | 1 |
-| **Ensemble du plan** | **5** | **130** | `░░░░░░░░░░` **4 %** | **5** |
-| Hors attentes extérieures | 5 | 125 | `░░░░░░░░░░` 4 % | — |
+| **Ensemble du plan** | **8** | **132** | `█░░░░░░░░░` **6 %** | **5** |
+| Hors attentes extérieures | 8 | 127 | `█░░░░░░░░░` 6 % | — |
 
 <!-- AVANCEMENT:FIN -->
 
@@ -42,6 +42,7 @@ Calculé à partir des cases cochées (`python -m tools.avancement --write`). «
 | Nom | `pyxtviz` (libre sur PyPI le 18/11/2026) ; dossier créé par l'utilisateur sur le Bureau | **Décidé** |
 | Branches | Tout le code sur une branche `dev/x.y.z`, puis pull request et fusion ; tag sur `main` | **Décidé** le 18/11/2026 |
 | Branche `pyxtpanel` | Le contrat d'extension (bloc B) se fait dans `pyxtpanel`, branche `dev/0.0.2` | Proposé |
+| Thèmes visuels | 4 thèmes de base (`paper`, `screen`, `slides`, `dark`) + 6 thèmes supplémentaires : `mono`, `accessible`, `poster`, `minimal`, `press`, `ggplot` ; réalisation en C.3.6 | **Décidé** par l'utilisateur le 18/11/2026 (recommandation de l'assistant retenue) |
 | Moteur | matplotlib d'abord (contrôle total) ; moteur interactif (plotly) à envisager après la 0.3 | Proposé, décision en A.2.3 |
 | Valeur de retour | `Axes` (niveau axes, accepte `ax=`) ou `Figure` (niveau figure), comme seaborn ; les données par `pyxtviz.data.<nom>` | Proposé, à figer en C.2.2 |
 | Dépendances | `pyxtpanel`, `numpy`, `pandas`, `scipy`, `matplotlib` obligatoires ; pas de seaborn (le style est le nôtre ; l'utilisateur peut mélanger les deux, car les fonctions renvoient des `Axes`) | Proposé |
@@ -62,7 +63,7 @@ Calculé à partir des cases cochées (`python -m tools.avancement --write`). «
 Seules les dépendances **directes** sont indiquées. Un point ou un bloc cité est terminé quand tous ses sous-points sont cochés.
 
 ### Départs immédiats (`libre`)
-A.3.2 · B.1.1
+
 
 ### Éléments attendus de l'extérieur
 * **A.1.2** : création du dépôt GitHub `pyxtviz` et protection de `main` (par l'utilisateur).
@@ -89,15 +90,15 @@ A.3.2 · B.1.1
 
 ### 3. Gouvernance du plan
 - [x] **3.1** `tools/avancement.py` : recalcul du tableau d'avancement et contrôle des références du plan (repris de `pyxtpanel`) ; fait le 18/11/2026 `libre`
-- [ ] **3.2** État des lieux des outils existants complété et vérifié (seaborn, plotnine, panelView, xtline, missingno, ggridges…) : le premier jet de ETAT_DES_LIEUX.md s'appuie sur PyPI (versions et dépendances relevées le 18/11/2026), le reste vient de la mémoire de l'assistant et doit être vérifié `libre`
+- [x] **3.2** État des lieux des outils existants complété et vérifié (seaborn, plotnine, panelView, xtline, missingno, ggridges…) : fait le 18/11/2026 (PyPI et documentation officielle lues, chaque ligne de ETAT_DES_LIEUX.md dit comment elle est établie ; rien installé ni exécuté) ; **résultat important : `expdpy` couvre déjà une partie des graphiques de base, l'hypothèse « personne ne le fait » est corrigée** ; reste non vérifié et signalé : `xtdescribe`/`tsreport`, types exacts de `missingno`, essai réel de `expdpy` `libre`
 
 ## B. Prérequis dans `pyxtpanel`
 
 Travail à faire dans le dépôt `pyxtpanel` (dossier voisin `pyxt/pyxtpanel`), sur sa branche `dev/0.0.2`, avant ou pendant le bloc C. Le détail de ce que `pyxtviz` attend est dans [docs/CONTRAT_PYXTPANEL.md](docs/CONTRAT_PYXTPANEL.md).
 
 ### 1. Contrat d'extension
-- [ ] **1.1** Audit de ce que le module `pyxtpanel/plot/` lit de `PanelData` et du reste de la fondation (attributs privés, `_registry`, `_i18n`, `_config`, `_errors`) ; liste de ce qui doit devenir public ; résultat consigné dans `docs/CONTRAT_PYXTPANEL.md` `libre`
-- [ ] **1.2** API publique d'extension dans `pyxtpanel` : accès public au calendrier (valeurs et dates des périodes), aux limites des unités (`offsets`) et aux libellés ; `Registry`, enregistrement des messages français et anglais et options (`lang`) réexposés dans un module public ; contrat versionné `après B.1.1`
+- [x] **1.1** Audit de ce que le module `pyxtpanel/plot/` lit de `PanelData` et du reste de la fondation (attributs privés, `_registry`, `_i18n`, `_config`, `_errors`) ; liste de ce qui doit devenir public ; résultat consigné dans `docs/CONTRAT_PYXTPANEL.md` ; fait le 18/11/2026 par lecture du code (rien exécuté ni modifié dans `pyxtpanel`) : seuls 7 éléments manquent (calendrier public, lecteur de termes triés, `Registry`, messages fr/en, types, messages d'appel mal formé, version du contrat) ; index, offsets et rangs sont déjà couverts par `panel.arrays` `libre`
+- [ ] **1.2** API publique d'extension dans `pyxtpanel` : les 7 éléments du bilan de `docs/CONTRAT_PYXTPANEL.md` (section 3.1) : `panel.calendar`, `panel.term_arrays`, module `pyxtpanel.extend` (`Registry`, messages français et anglais, types, messages d'appel mal formé, `EXTEND_VERSION`) ; contrat versionné et photographié (photographie à étendre : elle ne relève pas les propriétés) ; **forme validée par l'utilisateur le 18/11/2026** (`docs/CONTRAT_PYXTPANEL.md`, section 3.2) ; le code n'est pas commencé : l'arbre de travail de `pyxtpanel` contient des modifications non commitées d'un autre chantier `après B.1.1`
 - [ ] **1.3** Découverte des figures par points d'entrée (`pyxtpanel.plot_kinds`) : `PanelData.plot(kind)` et `pyxtpanel.plot.plot` cherchent le type de figure dans les paquets installés ; le message d'erreur nomme `pyxtviz` si rien n'est trouvé `après B.1.2`
 - [ ] **1.4** L'extra `plot` de `pyxtpanel` installe `pyxtviz` ; les 8 types actuels restent disponibles sous les mêmes noms et avec les mêmes arguments `après B.1.3 · D.2.1`
 - [ ] **1.5** Alias de compatibilité : `pyxtpanel.plot.kinds.*` renvoie vers `pyxtviz` avec un avertissement de dépréciation, retiré dans une version ultérieure `après B.1.4`
@@ -109,12 +110,12 @@ Travail à faire dans le dépôt `pyxtpanel` (dossier voisin `pyxt/pyxtpanel`), 
 ## C. Noyau de `pyxtviz`
 
 ### 1. Registre et dispatcher
-- [ ] **1.1** `VizSpec` (famille, question, fonction de calcul, équivalents, vague) et registre `KINDS` (décorateur `@register_kind`), construit sur le `Registry` public de `pyxtpanel` `après A.1.3 · B.1.2`
+- [ ] **1.1** `VizSpec` (famille, question, fonction de calcul, équivalents, vague) et registre `KINDS` (décorateur `@register_kind`), construit sur le `Registry` public de `pyxtpanel` ; **conception validée par l'utilisateur le 18/11/2026 (`docs/CONCEPTION_NOYAU.md`)** : chargement paresseux par listage de dossiers, vérification de l'appel à la signature, `VizError` dérivée de `SpecificationError` ; le code attend B.1.2 `après A.1.3 · B.1.2`
 - [ ] **1.2** Dispatcher `plot(panel, kind, **options)` et fonctions de premier niveau `pyxtviz.<nom>(panel, ...)` chargées à la demande (PEP 562) ; `list_kinds()` filtrable par famille `après C.1.1`
 - [ ] **1.3** Déclaration du point d'entrée `pyxtpanel.plot_kinds` dans `pyproject.toml` `après C.1.2 · B.1.3`
 
 ### 2. Conventions d'API
-- [ ] **2.1** Vocabulaire commun des options (`variable`, `by`, `units`, `highlight`, `sample`, `seed`, `time`, `ax`, `lang`, `theme`, `palette`, `title`, `figsize`) et fonction unique de résolution et de validation, avec un message clair pour tout argument manquant ou inconnu (leçon du `TypeError` brut de `plot("states")` sans variable) `après C.1.1`
+- [ ] **2.1** Vocabulaire commun des options (`variable`, `by`, `units`, `highlight`, `sample`, `seed`, `time`, `ax`, `lang`, `theme`, `palette`, `title`, `figsize`) et fonction unique de résolution et de validation, avec un message clair pour tout argument manquant ou inconnu (leçon du `TypeError` brut de `plot("states")` sans variable) ; **conception validée par l'utilisateur le 18/11/2026 (`docs/CONCEPTION_NOYAU.md`)** : quatre résolveurs par groupe et par couche, `open_canvas`, signatures explicites vérifiées par méta-test `après C.1.1`
 - [ ] **2.2** Valeur de retour : `Axes` (niveau axes, accepte `ax=`) ou `Figure` (niveau figure) ; accès aux données calculées par `pyxtviz.data.<nom>(panel, ...)` ; décision consignée dans ARCHITECTURE.md `après A.2.2`
 - [ ] **2.3** Sélection des unités affichées : échantillon reproductible (`seed`), extrêmes, plus fortes variances, liste explicite, `highlight=` ; seuils par défaut documentés (reprend `n_units`, `units`, `seed` et `highlight` de `lines`) `après C.2.1`
 - [ ] **2.4** Choix automatique des variables quand l'utilisateur n'en donne pas (numériques, variables dans le temps, plafond) `après C.2.1`
@@ -125,6 +126,8 @@ Travail à faire dans le dépôt `pyxtpanel` (dossier voisin `pyxt/pyxtpanel`), 
 - [ ] **3.2** Palettes catégorielles, séquentielles et divergentes lisibles par les daltoniens, avec contrôle automatique `après C.3.1`
 - [ ] **3.3** Libellés français et anglais, virgule décimale en français, catalogue de messages enregistré dans l'i18n de `pyxtpanel` `après B.1.2 · C.3.1`
 - [ ] **3.4** Export `save_figure` (png, pdf, svg) et formats de page (colonne, pleine largeur, diapositive) `après C.3.1`
+- [x] **3.5** Choix, avec l'utilisateur, de thèmes visuels supplémentaires (en plus de `paper`, `screen`, `slides` et `dark`) ; fait le 18/11/2026 : l'assistant a proposé 9 candidats, l'utilisateur a retenu la recommandation, **6 thèmes** : `mono`, `accessible`, `poster`, `minimal`, `press`, `ggplot` (10 thèmes au total avec les 4 de base) ; écartés pour l'instant : `high_contrast` (fusionné dans `accessible`, traits plus épais), `notebook`, `stata` (à reprendre si besoin, après vérification de la palette) ; consigné dans ARCHITECTURE.md section 7 `libre`
+- [ ] **3.6** Réalisation des 6 thèmes choisis en C.3.5 : un fichier par thème dans `style/themes/`, enregistré dans `THEMES` ; `mono` : niveaux de gris distingués par style de trait, marqueurs et hachures ; `accessible` : palette Okabe-Ito (couleurs à vérifier à la source avant de coder), marqueurs redondants avec la couleur ; `poster` : polices et marques agrandies ; `minimal` : sans grille, étiquettes directes, une couleur d'accent ; `press` : grille horizontale seule, titre à gauche ; `ggplot` : fond gris et grille blanche ; polices de repli (aucune police livrée) ; chaque thème passe le contrôle de contraste et de daltonisme (L.3.5) et le méta-test de rendu (L.3.1) ; un exemple par thème dans la galerie `après C.3.1 · C.3.2 · C.3.5`
 
 ### 4. Calcul et dessin
 - [ ] **4.1** Couche `data/` : dataclasses gelées, fonctions pures sans matplotlib (contrat import-linter qui l'interdit) ; chaque graphique a sa fonction de calcul `après C.1.1`

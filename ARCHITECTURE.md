@@ -51,10 +51,10 @@ pyxtviz/                            racine du dépôt Git
 ├── CLAUDE.md  CONTEXTE.md  ARCHITECTURE.md  PLAN.md  CATALOGUE.md  ETAT_DES_LIEUX.md
 ├── src/pyxtviz/
 │   ├── __init__.py                 API publique seulement, noms chargés à la première utilisation (PEP 562)
-│   ├── py.typed  plugin.py         plugin.py : le registre exposé par le point d'entrée pyxtpanel.plot_kinds
+│   ├── py.typed  plugin.py         plugin.py : l'adaptateur (names, get) exposé par le point d'entrée pyxtpanel.plot_kinds
 │   │
 │   │   ── COUCHE 0 : fondations ─────────────────────────────────────────────────────────
-│   ├── _version.py  _types.py  _errors.py      VizError (dérive de PyxtpanelError), alias de types
+│   ├── _version.py  _types.py  _errors.py      VizError (dérive de SpecificationError), alias de types
 │   │
 │   │   ── COUCHE 1 : configuration ──────────────────────────────────────────────────────
 │   ├── _config.py                  thème par défaut, langue (délègue à pyxtpanel), seuils (nombre d'unités, de points)
@@ -64,11 +64,12 @@ pyxtviz/                            racine du dépôt Git
 │   │   ├── themes/                 paper.py  screen.py  slides.py  dark.py   un thème par fichier
 │   │   ├── palettes.py             catégorielles, séquentielles, divergentes ; lisibles par les daltoniens
 │   │   ├── labels.py               libellés français et anglais, virgule décimale
+│   │   ├── canvas.py               open_canvas(...) : toile, thème, langue, titre, légende (groupe d'options style)
 │   │   └── context.py              set_theme(), theme(...) : appliqué dans un contexte, rien dans rcParams global
 │   │
 │   │   ── COUCHE 3 : calcul (aucun import de matplotlib) ─────────────────────────────────
 │   ├── data/
-│   │   ├── _common.py              sélection des unités, choix des variables, agrégation des grands panels
+│   │   ├── _common.py              resolve_variables, select_units, resolve_time (groupes d'options variables, units, time), agrégation des grands panels
 │   │   ├── _results.py             base des résultats : dataclasses gelées, .to_frame()
 │   │   └── structure/  distribution/  relations/  dynamics/  heterogeneity/  events/  diagnostics/
 │   │                               une fonction de calcul par graphique : pyxtviz.data.<nom>(panel, ...)
@@ -84,14 +85,14 @@ pyxtviz/                            racine du dépôt Git
 │   │
 │   │   ── COUCHE 5 : les graphiques (frères indépendants) ───────────────────────────────
 │   ├── kinds/
-│   │   ├── _spec.py                VizSpec (famille, question, niveau axes ou figure, vague, équivalents)
+│   │   ├── _spec.py                VizSpec, @register_kind (vérifie famille, niveau, options, nom ; lie l'appel à la signature), chargement paresseux par listage de dossiers
+│   │   ├── _options.py             vocabulaire des quatre groupes d'options (noms, défauts) : lu par le décorateur, le méta-test et le générateur
 │   │   └── structure/  distribution/  relations/  dynamics/  heterogeneity/  events/  diagnostics/
 │   │                               un graphique par fichier, @register_kind ; appelle data/ puis draw/
 │   │
 │   │   ── COUCHE 6 : API publique ───────────────────────────────────────────────────────
 │   └── api/
 │       ├── dispatch.py             plot(panel, kind, **options), list_kinds(), fonctions de premier niveau
-│       ├── options.py              vocabulaire commun des options, résolution et validation (section 5)
 │       └── export.py               save_figure (png, pdf, svg), formats de page
 │
 ├── tests/
@@ -141,7 +142,7 @@ Résumé ; le détail est dans [docs/CONTRAT_PYXTPANEL.md](docs/CONTRAT_PYXTPANE
 pyxtviz = "pyxtviz.plugin:KINDS"
 ```
 
-`pyxtpanel.plot.plot(panel, kind, **options)` cherche le type dans les paquets installés qui déclarent ce groupe, puis appelle la fonction trouvée. Si rien n'est installé, l'erreur dit « installez pyxtviz ». La forme exacte (objet registre ou fonction `draw`) est à figer en B.1.3.
+`pyxtpanel.plot.plot(panel, kind, **options)` cherche le type dans les paquets installés qui déclarent ce groupe, puis appelle la fonction trouvée. Si rien n'est installé, l'erreur dit « installez pyxtviz ». La forme exacte est à figer en B.1.3 ; côté `pyxtviz`, l'objet déclaré est un **adaptateur** à `names()` (listage des dossiers, rien n'est importé) et `get(nom)` (importe le seul module demandé), parce que le `Registry` brut ne listerait que les types déjà importés (conception validée le 18/11/2026).
 
 **Compatibilité** : `pyxtviz` déclare `pyxtpanel>=X` (X = première version qui contient le contrat) ; la CI teste la version minimale, la dernière et la branche en cours de `pyxtpanel`.
 
@@ -171,7 +172,7 @@ data = xv.data.pairplot(panel, ["gdp", "invest"])  # le calcul seul : un tableau
 
 ### 5.3 Vocabulaire commun des options
 
-Les mêmes noms, le même sens, dans tous les graphiques où ils ont un sens. Une fonction unique (`api/options.py`) les résout et les valide ; un argument manquant ou inconnu donne une erreur bilingue qui liste ce que le graphique accepte (comme `run_test` dans `pyxtpanel`), jamais un `TypeError` brut.
+Les mêmes noms, le même sens, dans tous les graphiques où ils ont un sens. Quatre petits résolveurs, un par groupe d'options (`variables`, `units`, `time` dans `data/_common.py` ; `style` par `open_canvas` dans `style/canvas.py`), les résolvent et les valident, chacun dans la couche où il peut vivre (conception validée le 18/11/2026 : [docs/CONCEPTION_NOYAU.md](docs/CONCEPTION_NOYAU.md)). Chaque graphique écrit ses options dans sa signature ; un méta-test vérifie qu'elles correspondent aux groupes déclarés dans son `VizSpec`. Un argument manquant ou inconnu donne, **que l'appel passe par `plot`, par la fonction directe ou par `panel.plot`**, une erreur bilingue (`VizError`) qui liste ce que le graphique accepte (comme `run_test` dans `pyxtpanel`), jamais un `TypeError` brut.
 
 | Option | Sens | Défaut |
 |---|---|---|
@@ -225,6 +226,7 @@ Ce découpage donne : un calcul **testable exactement** (contre `pyxtpanel`, pan
 ## 7. Style, thèmes, langue, export
 
 * **Thème « paper »** (celui de `pyxtdpthresh` et de `pyxtpanel`) : texte Latin Modern pour s'accorder à un document LaTeX, figures de 6,27 pouces (largeur de texte A4 avec marges de 1 pouce) à l'échelle 1, marques fines à bord blanc, étiquettes directes plutôt que légendes, grille légère, pas de bord haut et droit, palette dont les deux premières couleurs (bleu `#2a78d6`, orange `#eb6834`) portent le contraste, puis aqua `#1baf7a` et gris. Les autres thèmes (`screen`, `slides`, `dark`) changent tailles, polices, fond et contraste.
+* **Thèmes supplémentaires (choisis le 18/11/2026, points C.3.5 et C.3.6)** : en plus des quatre ci-dessus, six thèmes, un fichier chacun dans `style/themes/` : `mono` (noir et blanc : niveaux de gris, styles de trait, marqueurs, hachures), `accessible` (daltonisme : palette Okabe-Ito, couleurs à vérifier à la source avant de coder, marqueurs redondants avec la couleur), `poster` (polices et marques agrandies), `minimal` (sans grille, étiquettes directes, une couleur d'accent), `press` (grille horizontale seule, titre à gauche), `ggplot` (fond gris, grille blanche). Dix thèmes au total. Écartés pour l'instant : `high_contrast` (fusionné dans `accessible`), `notebook`, `stata`. Seul `paper` cherche Latin Modern ; les autres utilisent la police par défaut de matplotlib (aucune police livrée).
 * **Rien ne fuit dans les réglages globaux de matplotlib** : le thème s'applique dans un contexte (`with theme("paper"): ...`) ou par `set_theme`, qui ne modifie que l'état de `pyxtviz`.
 * **Palettes** : catégorielles (jusqu'à 8 couleurs distinctes pour daltoniens), séquentielles, divergentes ; un contrôle automatique simule les trois formes de daltonisme (point L.3.5).
 * **Libellés** : catalogue français et anglais enregistré dans l'i18n de `pyxtpanel` (point C.3.3) ; chaque graphique a ses libellés dans les deux langues, vérifiés par un méta-test.
@@ -275,10 +277,12 @@ Backend `Agg` partout (aucune fenêtre, aucun écran requis) : `tests/conftest.p
 | 1 | Valeur de retour : `Axes` ou `Figure` directement, ou un petit objet qui les enveloppe (avec `.data`, `.save()`) ? | Les objets matplotlib directement (contrôle total, aucune magie) ; les données par `pyxtviz.data` | C.2.2 |
 | 2 | Moteur interactif (plotly) : quand, et comment ? | Après la 0.3 ; la séparation calcul et dessin le permet sans rien casser | A.2.3 |
 | 3 | Interopérabilité avec seaborn | Aucune dépendance ; les `Axes` renvoyés permettent de mélanger | C.2.2 |
-| 4 | Forme exacte du point d'entrée (objet registre ou fonction `draw`) | Objet registre : un seul mécanisme pour lister et appeler | B.1.3 |
+| 4 | Forme exacte du point d'entrée (objet registre ou fonction `draw`) | Objet à `names()` et `get()` (côté `pyxtviz` : un adaptateur paresseux, voir section 4) ; forme finale à figer avec `pyxtpanel` | B.1.3 |
 | 5 | Noms de premier niveau qui entrent en collision (`distribution`, `lines`…) avec des noms de `pyxtpanel` | Espace de noms `pyxtviz.` ; pas de `from pyxtviz import *` | C.1.2 |
 | 6 | Licence des polices (Latin Modern) livrées ou non | Comme `pyxtpanel` : polices cherchées sur la machine, repli sur la police par défaut | C.3.1 |
 
 ## 13. Journal des amendements
 
 * **18/11/2026** : création du document (proposition), à partir de la discussion « paquet séparé ou module interne » ; décisions du jour : paquet séparé `pyxtviz`, travail sur branches.
+* **18/11/2026 (2)** : (a) l'utilisateur demande 5 à 10 **thèmes visuels supplémentaires**, à choisir ensemble : le point d'extension `THEMES` (section 0) les accueille déjà (un fichier par thème) ; choix en C.3.5 (fait le même jour : 6 thèmes, voir section 7), réalisation en C.3.6. (b) L'audit B.1.1 réduit le contrat avec `pyxtpanel` à 7 éléments (voir `docs/CONTRAT_PYXTPANEL.md`, section 3.1) : `panel.layout` est abandonné (déjà couvert par `panel.arrays`), le calendrier public et un lecteur de termes triés sont les seuls manques côté panel. (c) La vérification A.3.2 corrige l'argument de l'état des lieux : `expdpy` couvre déjà une partie des graphiques de base ; le message de `pyxtviz` est la qualité, la décomposition global-entre-au-sein, les diagnostics, les grands panels, le français et le contrôle matplotlib, pas l'exclusivité.
+* **18/11/2026 (3), VALIDÉ par l'utilisateur et appliqué** (« je garde tes recommandations », neuf décisions de la section 6 de [docs/CONCEPTION_NOYAU.md](docs/CONCEPTION_NOYAU.md)) : la section 5.3 (quatre résolveurs rangés par couche au lieu d'une fonction unique `api/options.py`, supprimée de l'arborescence), l'arborescence (`data/_common.py` porte `resolve_variables`, `select_units`, `resolve_time` ; `style/canvas.py` porte `open_canvas` ; `kinds/_options.py` porte le vocabulaire des groupes ; `kinds/_spec.py` porte le décorateur et le chargement paresseux), la section 4 (le point d'entrée expose un adaptateur, pas le `Registry` brut) et `VizError` (dérive de `SpecificationError`, pas de `PyxtpanelError` directement, pour garder la compatibilité de `panel.plot`). Les sections 5.1 et 5.3 gardent leur contenu, sauf ce qui est dit ci-dessus.
