@@ -5,7 +5,7 @@ figure with the declared panel: `xv.<figure>(panel, ...)`. Each name links to it
 its call in the [gallery](gallery/figures.md). A figure is either drawn on an `ax` you give
 ("axes") or makes its own figure ("figure"); see the documentation for the options.
 
-There are 85 figures in 7 families.
+There are 86 figures in 7 families.
 
 ## diagnostics
 
@@ -15,6 +15,7 @@ There are 85 figures in 7 families.
 | How are the correlations between pairs of units distributed (CD statistic)? | [`cd_histogram`](gallery/figures.md#cd_histogram) | axes |
 | Does a statistic of the panel hang on a single unit? | [`influence_units`](gallery/figures.md#influence_units) | axes |
 | Are there too many instruments for the number of units (proliferation)? | [`instrument_count`](gallery/figures.md#instrument_count) | axes |
+| What are the size and the power of a test on a panel like this one? | [`rejection_rates`](gallery/figures.md#rejection_rates) | axes |
 | Are the residuals autocorrelated within the units? | [`residual_acf`](gallery/figures.md#residual_acf) | figure |
 | Does the variance of the residuals differ between units (groupwise heteroskedasticity)? | [`residual_by_unit`](gallery/figures.md#residual_by_unit) | axes |
 | Where are the large residuals in the grid of units and periods? | [`residual_heatmap`](gallery/figures.md#residual_heatmap) | axes |

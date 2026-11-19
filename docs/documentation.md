@@ -203,7 +203,7 @@ numbers of a figure in a table, to draw them your own way, or to check them.
 
 ## 5. The figures, by family
 
-There are 85 figures in seven families, listed with their question in [guide.md](guide.md). The
+There are 86 figures in seven families, listed with their question in [guide.md](guide.md). The
 examples below run on the simulated panel; the [gallery](gallery/figures.md) shows the pictures.
 
 ### 5.1 Structure: who is observed, when
@@ -474,7 +474,7 @@ statistic is the one of `pyxtpanel` (`pesaran_cd`) when every pair can be used (
 figure does not. `unitroot_by_unit` draws no critical values: `pyxtpanel` does not expose them for
 each unit; units whose test has no statistic are left out and counted in a note.
 
-Also in this family (a residual figure takes the residuals as a column, see chapter 6): `cd_histogram`, `influence_units`, `instrument_count`, `residual_acf`, `residual_by_unit`, `residual_heatmap`, `residual_vs_fitted`, `test_pvalues`.
+Also in this family (a residual figure takes the residuals as a column, see chapter 6): `cd_histogram`, `influence_units`, `instrument_count`, `residual_acf`, `residual_by_unit`, `rejection_rates`, `residual_heatmap`, `residual_vs_fitted`, `test_pvalues`.
 
 ```python
 xv.cd_histogram(
@@ -492,6 +492,9 @@ xv.residual_acf(
 xv.residual_by_unit(
     panel, "growth", highlight=["C03"]
 )  # The standard deviation of the residuals of each unit, and the groupwise Wald test
+xv.rejection_rates(
+    panel, replications=50
+)  # Rejection rate of a panel test over simulated panels with the shape of this one
 xv.residual_heatmap(
     panel, "growth", within=True
 )  # A map of the residual of every unit (rows) and every period (columns)
@@ -502,6 +505,15 @@ xv.test_pvalues(
     panel, "growth"
 )  # The p-value of several panel tests on one variable, each with its null hypothesis
 ```
+
+`rejection_rates` does not look at the values of the panel, only at its shape: it simulates panels
+with the same calendar, the same holes and up to `max_units` of its units, runs the test of
+`pyxtpanel` on each and counts the rejections. The left end of each curve is the size (it should
+lie inside the grey band that the Monte Carlo error allows around the level), the rest is the
+power. Two kinds of tests can be simulated (unit roots, with a root from 1 down; cross-sectional
+dependence, with a common factor of growing weight); a test that cannot run on the shape of the
+panel (several need a strongly balanced panel) is named and left out. It is a guide to what a test
+can do on a panel like yours, not a replacement for the size and power tables of `pyxtpanel`.
 
 ## 6. Residuals
 

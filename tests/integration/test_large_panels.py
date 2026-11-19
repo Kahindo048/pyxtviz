@@ -114,6 +114,7 @@ CALLS: dict[str, Callable[[xt.PanelData], Any]] = {
     "residual_heatmap": lambda p: xv.residual_heatmap(p, "growth"),
     "instrument_count": lambda p: xv.instrument_count(p, "growth"),
     "influence_units": lambda p: xv.influence_units(p, "growth"),
+    "rejection_rates": lambda p: xv.rejection_rates(p),
     "balance_pre_post": lambda p: xv.balance_pre_post(
         p, ["growth", "income", "wage"], indicator="reform"
     ),

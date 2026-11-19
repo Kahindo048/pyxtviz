@@ -650,6 +650,18 @@ xv.rank_stability(panel, "output")
 
 ![The rank correlation of the countries' output between every two years.](figures/rank_stability.png)
 
+## rejection_rates
+
+*What are the size and the power of a test on a panel like this one?* (diagnostics)
+
+The Pesaran CD test of cross-sectional dependence on panels simulated with the countries, the periods and the holes of the example: its size at no effect and its power as a common factor grows.
+
+```python
+xv.rejection_rates(panel, replications=50)
+```
+
+![The Pesaran CD test of cross-sectional dependence on panels simulated with the countries, the periods and the holes of the example: its size at no effect and its power as a common factor grows.](figures/rejection_rates.png)
+
 ## residual_acf
 
 *Are the residuals autocorrelated within the units?* (diagnostics)
