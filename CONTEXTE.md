@@ -17,7 +17,7 @@ L'utilisateur a hésité entre (a) un paquet à part et (b) agrandir le module `
 **Décidé par l'utilisateur**
 * Paquet séparé, nommé **`pyxtviz`** (libre sur PyPI le 18/11/2026) ; dossier `C:\Users\Fred-derick\Desktop\pyxtviz`.
 * **Tout le code sur une branche** (`dev/x.y.z`), puis pull request et fusion ; jamais directement sur `main`.
-* **Ne rien commiter** : l'assistant écrit et vérifie les fichiers, l'utilisateur commite et pousse (règle constante depuis le début des travaux sur `pyxtpanel`).
+* **Commiter à chaque étape, ne jamais pousser** : l'assistant commite chaque étape vérifiée sur la branche de travail ; l'utilisateur pousse vers GitHub (règle changée le 19/11/2026).
 * Les **migrations des paquets d'estimation** (`pyxtdpthresh`, `pyxtabond2`, `pyxthreg` vers la fondation) sont le **tout dernier point** à aborder, après la visualisation.
 * La 0.0.2 de `pyxtpanel` (finition) est close le 18/11/2026 et ne contient pas le contrat d'extension : celui-ci (bloc B) se fait dans une 0.0.3, branche `dev/0.0.3` de `pyxtpanel`.
 
@@ -49,7 +49,7 @@ L'utilisateur a hésité entre (a) un paquet à part et (b) agrandir le module `
 
 1. **Répondre en français**, clairement, sans jargon inutile ; l'utilisateur lit en français et colle souvent des captures et des journaux.
 2. **Proposer avant de coder** : toute structure ou conception nouvelle est d'abord proposée (avantages, inconvénients, recommandation) et validée. Ne pas créer de fichiers de code d'architecture sans accord.
-3. **Ne rien commiter, ne rien pousser.** Dire quels fichiers ont changé et laisser l'utilisateur commiter.
+3. **Commiter à chaque étape vérifiée, ne rien pousser.** L'utilisateur pousse.
 4. **Ne jamais affirmer sans preuve** : cocher un point du plan seulement avec une preuve (un test qui passe, un résultat lisible) ; dire honnêtement ce qui est écrit mais jamais exécuté (par exemple la CI avant son premier passage).
 5. **Données privées** : l'adresse e-mail et les détails personnels de l'utilisateur ne vont dans aucune requête vers un service extérieur, ni dans les fichiers du dépôt.
 6. **Annoncer avant d'installer** une commande ou un outil qui modifie l'environnement de l'utilisateur ; préférer un environnement jetable.
