@@ -19,7 +19,7 @@ Source unique de la liste des graphiques (le plan [PLAN.md](PLAN.md) en reprend 
 | Diagnostics et tests | K | 0 | 3 | 3 | 6 | 12 |
 | **Ensemble** | | **8** | **22** | **30** | **26** | **86** |
 
-Versions visées : 0.1.0 = noyau + 8 existants ; 0.2.0 = + vague 1 (30 types au total) ; 0.3.0 = + vague 2 (60) ; 0.4.0 = + vague 3 (86). La 1.0 attend la décision de l'utilisateur.
+Version visée : **une seule publication**, la 0.0.1, avec les 86 types (décision de l'utilisateur, 19/11/2026) ; les vagues 1, 2 et 3 ne sont plus qu'un ordre de travail. La 1.0 attend la décision de l'utilisateur. La 0.1.0 est réservée à une version stable, après plusieurs publications sur PyPI et des retours d'utilisateurs (décision de l'utilisateur, 18/11/2026).
 
 ## Structure et qualité des données (bloc E)
 

@@ -16,7 +16,7 @@ To work against the development version of the foundation, install it from its f
 
 **All the code is written on a branch**, never on `main`:
 
-1. `git switch -c dev/0.1.0` (one branch per planned version, or per item of the plan);
+1. `git switch -c dev/0.0.1` (one branch per planned version, or per item of the plan);
 2. commit on the branch, push, open a **pull request**: the CI runs (12 jobs);
 3. merge into `main` only when every check is green;
 4. a release is a tag on `main`: see [docs/RELEASING.md](docs/RELEASING.md).
@@ -35,13 +35,14 @@ A tick in `PLAN.md` needs evidence: a test that passes, or a result that can be 
 
 ## Adding a figure (one file, no existing file modified)
 
-The figure is first a line of [CATALOGUE.md](CATALOGUE.md) and an item of the plan, then (once block C of the plan exists):
+The figure is first a line of [CATALOGUE.md](CATALOGUE.md) and an item of the plan, then:
 
 ```bash
-python -m tools.nouveau graphique NAME --famille F
+python -m tools.nouveau graphique NAME --famille F [--niveau axes|figure]
+python -m tools.galerie            # draw the picture of the new figure
 ```
 
-The generator creates the module in `kinds/<family>/`, its computation function in `data/`, its test and its gallery line. A figure is accepted when: its computation is tested against `pyxtpanel`, pandas or Stata where an equivalent exists; its drawing is checked by structure (elements drawn, labels, limits); it works with `ax=`, in French and in English, and on a large panel.
+The generator creates the module in `kinds/<family>/` (with its `VizSpec`, which also declares the gallery example), its computation function in `data/` and two tests (computation against an independent result, and what is drawn). It never changes or overwrites an existing file. What it writes already works (it draws the mean of a variable by period): replace the computation and the drawing, write the question and the summary (the generator marks them `TODO`, and a contract test refuses a figure that keeps one), and complete the tests. A figure is accepted when: its computation is tested against `pyxtpanel`, pandas or Stata where an equivalent exists; its drawing is checked by structure (elements drawn, labels, limits); it works with `ax=`, in French and in English, and on a large panel.
 
 ## Rules in one screen
 

@@ -17,7 +17,7 @@
 9. **Un graphique = une ligne du catalogue + un point du plan + une fonction de calcul testée + un dessin + un test de structure + une entrée de galerie.** Jamais de comparaison de pixels. Matplotlib toujours en backend `Agg` dans les tests.
 
 ## Avant de dire « c'est fait »
-`ruff check . && ruff format --check . && mypy && lint-imports && pytest && python -m tools.avancement --check` (environnement : `.venv` à la racine ; voir CONTEXTE.md section 6). Après avoir coché un point du plan : `python -m tools.avancement --write`.
+`ruff check . && ruff format --check . && mypy && lint-imports && pytest && python -m tools.avancement --check && python -m tools.galerie --check && python -m tools.galerie_themes --check` (environnement : `.venv` à la racine ; voir CONTEXTE.md section 6). Après avoir coché un point du plan : `python -m tools.avancement --write`. Après avoir ajouté ou changé une figure ou un thème : `python -m tools.galerie` (figures) ou `python -m tools.galerie_themes` (thèmes) pour redessiner la galerie.
 
 ## Où chercher quoi
 * Le code de la fondation : `C:\Users\Fred-derick\Desktop\pyxt\pyxtpanel` (et ses documents de conception dans le dossier parent `C:\Users\Fred-derick\Desktop\pyxt`).

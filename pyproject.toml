@@ -48,6 +48,9 @@ dev = [
     "twine>=5.0",
 ]
 
+[project.entry-points."pyxtpanel.plot_kinds"]
+pyxtviz = "pyxtviz.plugin:KINDS"
+
 [project.urls]
 Homepage = "https://github.com/Kahindo048/pyxtviz"
 Repository = "https://github.com/Kahindo048/pyxtviz"
@@ -80,7 +83,7 @@ max-complexity = 12
 convention = "numpy"
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["D", "ANN", "PERF"]
+"tests/**" = ["D", "ANN", "PERF", "SIM117"]   # SIM117: pytest.raises then with reads better nested
 "tools/**" = ["D", "ANN", "E501", "E731", "PERF", "SIM115", "T201", "PLR"]
 "examples/**" = ["D", "ANN"]
 "**/__init__.py" = ["D104"]
@@ -103,7 +106,12 @@ module = ["scipy.*", "matplotlib.*", "mpl_toolkits.*"]
 ignore_missing_imports = true
 disallow_untyped_calls = false
 
-# pyxtpanel is typed (py.typed) but its extension API is still being defined (plan block B)
+# the modules that draw call matplotlib, whose locators and formatters are not all typed
+[[tool.mypy.overrides]]
+module = ["pyxtviz.draw.*", "pyxtviz.kinds.*"]
+disallow_untyped_calls = false
+
+# pyxtpanel is typed (py.typed); its extension API (pyxtpanel.extend) is the contract of plan block B
 [[tool.mypy.overrides]]
 module = ["pyxtpanel.*"]
 ignore_missing_imports = true
@@ -138,7 +146,25 @@ root_package = "pyxtviz"
 include_external_packages = true
 
 [[tool.importlinter.contracts]]
-name = "The computation of the figures never imports matplotlib"
+name = "Layers: imports only go downwards"
+type = "layers"
+layers = [
+    "pyxtviz.plugin | pyxtviz.api",
+    "pyxtviz.kinds",
+    "pyxtviz.draw",
+    "pyxtviz.data | pyxtviz.style",
+    "pyxtviz._errors | pyxtviz._version",
+]
+exhaustive = false
+
+[[tool.importlinter.contracts]]
+name = "The registry and the computation of the figures never import matplotlib"
 type = "forbidden"
-source_modules = ["pyxtviz._version"]
+source_modules = [
+    "pyxtviz._errors",
+    "pyxtviz._version",
+    "pyxtviz.kinds._options",
+    "pyxtviz.kinds._spec",
+    "pyxtviz.data",
+]
 forbidden_modules = ["matplotlib"]
