@@ -4,6 +4,9 @@ All notable changes are recorded here. The project follows [Semantic Versioning]
 
 ## [Unreleased]
 
+### Changed
+- Requires `pyxtpanel>=0.0.4`: 0.0.3 brings the extension contract (`pyxtpanel.extend`, without which nothing imports), 0.0.4 a `level_shifts` fast enough for the guard on a million rows (0.4 s instead of about 35 s on 100 000 units).
+
 ### Added
 - The figures of waves 2 and 3 (plan E.2 to K.3, 56 figures, 86 in all with the eight migrated ones and wave 1): each has a computation in `pyxtviz.data` tested by hand or against a loop, a drawing, a structure test, a gallery entry and a guard on a million rows. `rejection_rates` (K.3.4) simulates the size and the power of a panel test on the shape of the panel (its calendar, its holes, a sample of its units) instead of reading a table of results.
 - Gallery of the themes: `docs/gallery/themes.md` and one picture of each theme in `docs/gallery/themes/`, drawn by `python -m tools.galerie_themes` (and checked by a test).

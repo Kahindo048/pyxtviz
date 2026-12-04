@@ -13,7 +13,7 @@ authors = [{ name = "Frederick Kahindo" }]
 requires-python = ">=3.10"
 # Minimum versions are those the CI matrix tests (A.1.4).
 dependencies = [
-    "pyxtpanel>=0.0.3",
+    "pyxtpanel>=0.0.4",
     "numpy>=1.24",
     "pandas>=2.0",
     "scipy>=1.10",

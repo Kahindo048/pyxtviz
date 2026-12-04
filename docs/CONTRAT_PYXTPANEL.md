@@ -121,7 +121,7 @@ Les cinq règles retenues, implémentées dans `pyxtpanel/plot/_plugins.py` :
 ## 5. Versions
 
 * `pyxtviz` déclare `pyxtpanel>=X`, **X = la première version qui contient le contrat** (la 0.0.3, la 0.0.2 ne le contient pas). Tant que cette version n'est pas publiée, `pyxtviz` ne peut pas être publié avec ses figures (point D.2.1 `après` B.1.4).
-* `pyproject.toml` déclare `pyxtpanel>=0.0.3` depuis le 04/12/2026 (la 0.0.3 est publiée sur PyPI ; la suite complète passe avec elle dans un environnement neuf).
+* `pyproject.toml` déclare `pyxtpanel>=0.0.4` depuis le 04/12/2026 : la 0.0.3 apporte le contrat, la 0.0.4 un `level_shifts` assez rapide pour la garde du million de lignes (0,4 s au lieu d'environ 35 s sur 100 000 unités).
 * La CI de `pyxtviz` teste `pyxtpanel` en version **minimale**, **dernière** et **branche en cours** (point B.1.6) ; un job de `pyxtpanel` installe `pyxtviz` et dessine un graphique.
 
 ## 6. Ordre de travail
