@@ -2,7 +2,7 @@
 
 Same procedure as `pyxtpanel`, whose first release (0.0.1, 18/11/2026) went through it. A release is made by pushing a tag. GitHub runs the full test matrix, builds the package, publishes it on PyPI and creates the GitHub release; nothing is uploaded from a personal computer, and no password or token is stored anywhere (PyPI "trusted publishing"). The workflows are in `.github/workflows/`: `ci.yml` (checks on every push and pull request, called again by the release) and `release.yml`.
 
-## One-time setup (not done yet: plan item A.1.5)
+## One-time setup (done for `pyxtviz` before 0.0.1, plan item A.1.5)
 
 1. **The GitHub repository.** Create `pyxtviz` under the account that owns the other packages (`Kahindo048`) and push `main`. The links of the README and `pyproject.toml` assume `github.com/Kahindo048/pyxtviz`.
 2. **The environment.** In the repository: *Settings, Environments*, create `pypi` (and `testpypi` if you want a rehearsal). On `pypi`, add yourself as a *required reviewer*: a tag then waits for one click before anything is published (this protection needs a public repository or a paid plan).
@@ -28,4 +28,6 @@ TestPyPI is optional: it is a separate index and a separate account, so a number
 
 ## Order with `pyxtpanel`
 
-`pyxtviz` depends on `pyxtpanel` from a version that carries the extension contract (plan block B). Publish `pyxtpanel` first, then `pyxtviz`, then (point B.1.4) the version of `pyxtpanel` whose `plot` extra installs `pyxtviz`.
+`pyxtviz` depends on `pyxtpanel` from a version that carries the extension contract (plan block B). Publish `pyxtpanel` first, then `pyxtviz`, then (point B.1.4) the version of `pyxtpanel` whose `plot` extra installs `pyxtviz`. `pyxtviz` 0.0.1 is on PyPI (6 December 2026); the next release of `pyxtpanel` (0.0.5, branch `dev/0.0.5`) is the one whose `plot` extra requires it, so it must be published after `pyxtviz` and never before.
+
+The CI of `pyxtviz` tries it against the oldest `pyxtpanel` it accepts (the `minimum` job pins 0.0.4), the latest published one (the other test jobs) and the `main` branch of `pyxtpanel` (the job `pyxtpanel-branch`, which does not block a release: a red job there means that a change of `pyxtpanel` or of `pyxtviz` broke the other, to be fixed in the one at fault).

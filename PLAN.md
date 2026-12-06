@@ -17,10 +17,10 @@ Calculé à partir des cases cochées (`python -m tools.avancement --write`). «
 
 | Bloc | Fait | Total | Avancement | En attente |
 |---|---:|---:|---|---:|
-| A. Gouvernance, dépôt et outils | 6 | 10 | `██████░░░░` 60 % | 4 |
-| B. Prérequis dans `pyxtpanel` | 3 | 7 | `████░░░░░░` 43 % | 0 |
+| A. Gouvernance, dépôt et outils | 7 | 10 | `███████░░░` 70 % | 3 |
+| B. Prérequis dans `pyxtpanel` | 5 | 7 | `███████░░░` 71 % | 0 |
 | C. Noyau de `pyxtviz` | 17 | 18 | `█████████░` 94 % | 0 |
-| D. Migration des figures existantes depuis `pyxtpanel` | 4 | 5 | `████████░░` 80 % | 0 |
+| D. Migration des figures existantes depuis `pyxtpanel` | 5 | 5 | `██████████` 100 % | 0 |
 | E. Structure et qualité des données | 8 | 8 | `██████████` 100 % | 0 |
 | F. Distributions et variation | 11 | 11 | `██████████` 100 % | 0 |
 | G. Relations entre variables | 13 | 13 | `██████████` 100 % | 0 |
@@ -29,8 +29,8 @@ Calculé à partir des cases cochées (`python -m tools.avancement --write`). «
 | J. Événements et traitement | 10 | 10 | `██████████` 100 % | 0 |
 | K. Diagnostics et tests | 12 | 12 | `██████████` 100 % | 0 |
 | L. Validation, documentation et publication | 13 | 14 | `█████████░` 93 % | 1 |
-| **Ensemble du plan** | **121** | **132** | `█████████░` **92 %** | **5** |
-| Hors attentes extérieures | 121 | 127 | `██████████` 95 % | — |
+| **Ensemble du plan** | **125** | **132** | `█████████░` **95 %** | **4** |
+| Hors attentes extérieures | 125 | 128 | `██████████` 98 % | — |
 
 <!-- AVANCEMENT:FIN -->
 
@@ -81,7 +81,7 @@ Seules les dépendances **directes** sont indiquées. Un point ou un bloc cité 
 - [ ] **1.2** Dépôt GitHub `Kahindo048/pyxtviz` créé (branche `main`), puis protection : fusion seulement par pull request dont les contrôles de la CI sont verts `attend : création du dépôt par l'utilisateur`
 - [x] **1.3** ruff, mypy strict, import-linter, pytest et pre-commit (hooks locaux) configurés et verts sur le squelette ; fait le 18/11/2026 `après A.1.1`
 - [x] **1.4** CI GitHub Actions copiée de `pyxtpanel` (où elle est verte depuis le 18/11/2026) : qualité, 10 jobs de tests (Linux et Windows × Python 3.10 à 3.13, pandas 2.x, versions minimales), couverture, construction et installation du wheel ; **fait le 06/12/2026** : exécutée sur GitHub (pull request #5, run CI #11, commit 717dd10, les 12 contrôles verts : qualité, 10 jobs de tests, construction) `après A.1.2 · A.1.3`
-- [ ] **1.5** Publication automatique : `release.yml` écrit ; reste l'éditeur de confiance PyPI (*pending publisher* du projet `pyxtviz`, environnement `pypi`) et l'environnement GitHub `pypi`, mode d'emploi dans `docs/RELEASING.md` `attend : configuration PyPI par l'utilisateur`
+- [x] **1.5** Publication automatique : `release.yml` écrit, configuration PyPI faite par l'utilisateur ; **fait le 06/12/2026** : le tag `v0.0.1` (commit de fusion `583cf8b` de la pull request #5) a été poussé et `pyxtviz` 0.0.1 est lisible sur PyPI (`pypi.org/pypi/pyxtviz/json` : version 0.0.1, seule version publiée) ; je n'ai pas lu le journal du workflow `Release` ; mode d'emploi dans `docs/RELEASING.md` `libre`
 
 ### 2. Règles de travail
 - [x] **2.1** Flux de travail : tout le code sur une branche `dev/x.y.z`, pull request, CI verte, fusion, puis tag sur `main` ; l'assistant ne commite jamais (décision de l'utilisateur, 18/11/2026) ; consigné dans CLAUDE.md et CONTRIBUTING.md `libre`
@@ -100,9 +100,9 @@ Travail à faire dans le dépôt `pyxtpanel` (dossier voisin `pyxt/pyxtpanel`), 
 - [x] **1.1** Audit de ce que le module `pyxtpanel/plot/` lit de `PanelData` et du reste de la fondation (attributs privés, `_registry`, `_i18n`, `_config`, `_errors`) ; liste de ce qui doit devenir public ; résultat consigné dans `docs/CONTRAT_PYXTPANEL.md` ; fait le 18/11/2026 par lecture du code (rien exécuté ni modifié dans `pyxtpanel`) : seuls 7 éléments manquent (calendrier public, lecteur de termes triés, `Registry`, messages fr/en, types, messages d'appel mal formé, version du contrat) ; index, offsets et rangs sont déjà couverts par `panel.arrays` `libre`
 - [x] **1.2** API publique d'extension dans `pyxtpanel` : `pyxtpanel.extend` (15 noms, `EXTEND_VERSION = 1`), `panel.calendar` (objet `Calendar` en lecture seule), `panel.term_arrays`, `ExtendedPanelLike` ; forme validée par l'utilisateur le 18/11/2026 (`docs/CONTRAT_PYXTPANEL.md`, section 3.2, `panel.layout` écarté au profit de `panel.calendar`) ; fait le 18/11/2026 sur `dev/0.0.3` de `pyxtpanel` : chaque réexport est le même objet que l'interne, `calendar` égal à l'axe interne (entiers avec trous, dates, `Period`), `term_arrays` égal à `arrays` et à `operate` réordonné, `import pyxtpanel.extend` sans matplotlib (tests de `tests/contract/test_extension_contract.py`) ; suite complète de `pyxtpanel` 4449 réussis, 12 ignorés, ruff, mypy, import-linter et photographie de l'API (étendue aux propriétés) verts ; **non commité, non publié** `après B.1.1`
 - [x] **1.3** Découverte des figures par points d'entrée (`pyxtpanel.plot_kinds`) : `PanelData.plot(kind)` et `pyxtpanel.plot.plot` cherchent le type de figure dans les paquets installés ; le message d'erreur nomme `pyxtviz` si rien n'est trouvé ; fait le 18/11/2026 sur `dev/0.0.3` de `pyxtpanel` (cinq règles validées : paresseux, types internes prioritaires, premier nom d'entrée gagnant entre plugins, plugin cassé = erreur claire sans toucher aux figures internes, test par faux point d'entrée) : 14 tests, plus une vraie découverte `importlib.metadata` avec un faux paquet dans un dossier temporaire (rien d'installé) ; **jamais essayé avec le vrai `pyxtviz`, qui n'a pas encore de figure** `après B.1.2`
-- [ ] **1.4** L'extra `plot` de `pyxtpanel` installe `pyxtviz` ; les 8 types actuels restent disponibles sous les mêmes noms et avec les mêmes arguments `après B.1.3 · D.2.1`
-- [ ] **1.5** Alias de compatibilité : `pyxtpanel.plot.kinds.*` renvoie vers `pyxtviz` avec un avertissement de dépréciation, retiré dans une version ultérieure `après B.1.4`
-- [ ] **1.6** Tests croisés : la CI de `pyxtviz` installe `pyxtpanel` (version minimale, dernière, branche en cours) ; un job de `pyxtpanel` installe `pyxtviz` et dessine un graphique `après B.1.3`
+- [x] **1.4** L'extra `plot` de `pyxtpanel` installe `pyxtviz` ; les 8 types actuels restent disponibles sous les mêmes noms et avec les mêmes arguments ; **fait le 06/12/2026 sur `dev/0.0.5` de `pyxtpanel`** (commit `ae159b2`, pas encore poussé) : `plot = ["matplotlib>=3.7", "pyxtviz>=0.0.1"]` ; dans un environnement neuf, `pip install -e "pyxtpanel[plot]"` installe `pyxtviz` 0.0.1 depuis PyPI, et `tests/cross` et `tests/plot` passent (80 tests, aucun ignoré), les 8 types gardant leur signature `après B.1.3 · D.2.1`
+- [x] **1.5** Alias de compatibilité : `pyxtpanel.plot.kinds.*` renvoie vers `pyxtviz` avec un avertissement de dépréciation, retiré dans une version ultérieure ; **fait le 06/12/2026 sur `dev/0.0.5` de `pyxtpanel`** (commit `ae159b2`, pas encore poussé) : `plot/_migrated.py`, les 8 figures sont des alias qui avertissent (`DeprecationWarning` attribué à la ligne de l'appelant, en français ou en anglais), dessinent par `pyxtviz` s'il est installé (un `Axes` est rendu en `Figure`) et retombent sur l'ancien code sinon ; 13 tests avec un faux `pyxtviz` et 12 avec le vrai (`tests/cross`) ; la suite complète de `pyxtpanel` passe (4473 passés, 13 ignorés) `après B.1.4`
+- [ ] **1.6** Tests croisés : la CI de `pyxtviz` installe `pyxtpanel` (version minimale, dernière, branche en cours) ; un job de `pyxtpanel` installe `pyxtviz` et dessine un graphique ; **écrit le 06/12/2026, jamais exécuté sur GitHub** : le job « minimum » de `pyxtviz` fixe `pyxtpanel==0.0.4`, le job `pyxtpanel-branch` installe la branche `main` de `pyxtpanel` (non bloquant), la dernière version publiée est celle des autres jobs ; côté `pyxtpanel` (`dev/0.0.5`, commit `7002872`), le job `pyxtviz` installe `pyxtviz` depuis GitHub (`main`) puis lance `tests/cross` et `tests/plot` (80 tests passés en local avec `pyxtviz` 0.0.1 de PyPI) ; **reste** : pousser, fusionner, voir ces jobs verts `après B.1.3`
 
 ### 2. Publication
 - [ ] **2.1** `pyxtpanel` publiée avec le contrat d'extension (0.0.3) `après B.1.5 · B.1.6`
@@ -148,7 +148,7 @@ Les 8 types existants (`attrition`, `balance_cost`, `distribution`, `lines`, `pa
 - [x] **1.4** Reprise du générateur de galerie `tools/galerie.py` et de la galerie ; fait le 18/11/2026 : `python -m tools.galerie` dessine `docs/gallery/figures/<exemple>.png` et la page `docs/gallery/figures.md` à partir du panel simulé de `pyxtpanel` (30 pays, 1995-2014, graine 2024), `--check` vérifie que **chaque figure a au moins un exemple**, que les images existent et que la page est à jour ; un test de contrat (`tests/contract/test_gallery_figures.py`) l'impose à toute figure présente ou future (règle 9 de CLAUDE.md) ; 14 images pour 8 figures `après D.1.2`
 
 ### 2. Publication
-- [ ] **2.1** `pyxtviz` 0.0.1, **publication unique** (décision du 19/11/2026) : noyau, 8 figures migrées et les 3 vagues, soit les 86 figures, README, exemples, documentation `après D.1.3 · D.1.4 · A.1.5 · L.1.1 · L.1.2 · L.1.3 · L.1.4 · E.1 · E.2 · F.1 · F.2 · F.3 · G.1 · G.2 · G.3 · H.1 · H.2 · H.3 · I.1 · I.2 · I.3 · J.1 · J.2 · J.3 · K.1 · K.2 · K.3`
+- [x] **2.1** `pyxtviz` 0.0.1, **publication unique** (décision du 19/11/2026) : noyau, 8 figures migrées et les 3 vagues, soit les 86 figures, README, exemples, documentation **fait le 06/12/2026** : `pyxtviz` 0.0.1 publié sur PyPI après le tag `v0.0.1` (commit `583cf8b`) ; un wheel construit en local s'installe dans un environnement neuf et passe `tools/smoke_install.py` (noyau, 86 figures, `pyxtpanel` 0.0.4) ; la page PyPI et l'installation depuis PyPI ne sont lues que par `pip install` de `pyxtpanel[plot]` (pyxtviz 0.0.1) ; la release GitHub n'a pas été relue `après D.1.3 · D.1.4 · A.1.5 · L.1.1 · L.1.2 · L.1.3 · L.1.4 · E.1 · E.2 · F.1 · F.2 · F.3 · G.1 · G.2 · G.3 · H.1 · H.2 · H.3 · I.1 · I.2 · I.3 · J.1 · J.2 · J.3 · K.1 · K.2 · K.3`
 
 ## E. Structure et qualité des données
 
