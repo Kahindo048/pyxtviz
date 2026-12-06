@@ -31,7 +31,12 @@ def test_everything_a_figure_draws_lies_inside_the_picture(figure: str, theme: s
     first = xv.kind_info(figure).gallery[0]
     result = getattr(xv, figure)(_PANEL, *first.args, theme=theme, **dict(first.kwargs))
     target = getattr(result, "figure", result)
-    dpi = 100
+    dpi = 200
+    # The figure is measured at the resolution it is saved at.  The layout is computed again when
+    # saving, and glyph widths depend a little on the resolution (hinting): measured at the dpi of
+    # the figure (150) after a save at 100, a label that fits in the picture seemed to overhang by
+    # 2 to 4 pixels with DejaVu Sans, the font used where Latin Modern is missing (every CI runner).
+    target.set_dpi(dpi)
     target.savefig(io.BytesIO(), format="png", dpi=dpi)
     box = target.get_tightbbox(target._get_renderer())
     width, height = target.get_size_inches()

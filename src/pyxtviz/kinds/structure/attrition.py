@@ -170,7 +170,8 @@ def attrition(
 
         side.step(data.steps, data.survival, where="post", color=blue, linewidth=1.07 * base)
         side.set_ylim(0, 1.02)
-        side.set_xlabel(label("viz.label.attr_life", canvas.lang))
+        # centred under the narrow panel: in a large font it would run past the picture
+        wrap_to_axes(side.set_xlabel(label("viz.label.attr_life", canvas.lang)), side)
         side.set_ylabel(label("viz.label.attr_survival", canvas.lang))
         side.xaxis.set_major_locator(MaxNLocator(integer=True))
         wrap_to_axes(

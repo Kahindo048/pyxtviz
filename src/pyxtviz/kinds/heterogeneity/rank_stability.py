@@ -116,6 +116,8 @@ def rank_stability(
     VizError
         If fewer than 2 periods have enough units.
     """
+    import matplotlib
+
     with open_canvas(
         "rank_stability",
         level="axes",
@@ -134,7 +136,10 @@ def rank_stability(
         k = data.positions.size
         if ax is None and figsize is None:
             side = max(theme_in_use.panel_height, 2.0 + 0.28 * k)
-            cast("Figure", canvas.fig).set_size_inches(side + 1.6, side)
+            # the axes are square and the note under them wraps onto more lines in a large font:
+            # a little more height keeps the title in the picture (slides, 16 pt: +0.4 inch)
+            extra = max(0.0, 0.06 * (matplotlib.rcParams["font.size"] - 9.0))
+            cast("Figure", canvas.fig).set_size_inches(side + 1.6, side + extra)
         image = axes.imshow(
             np.ma.masked_invalid(data.rho),
             cmap=canvas.diverging_cmap,

@@ -23,7 +23,7 @@ from pyxtviz.draw.labels import end_label
 from pyxtviz.draw.time_axis import format_time_axis, time_axis_values
 from pyxtviz.kinds._spec import GalleryExample, VizSpec, register_kind
 from pyxtviz.style.canvas import open_canvas
-from pyxtviz.style.labels import label
+from pyxtviz.style.labels import label, wrap_to_axes
 
 if TYPE_CHECKING:
     from matplotlib.figure import Figure
@@ -210,11 +210,14 @@ def group_comparison(
         right.set_xlim(-0.6, m - 0.4)
         right.grid(axis="x", visible=False)
         right.tick_params(labelleft=False)
-        right.set_title(
-            label("viz.label.gc_distribution", canvas.lang),
-            loc="left",
-            fontsize="small",
-            color=theme_in_use.muted,
+        wrap_to_axes(  # the narrow panel: in a large font the title would run past the picture
+            right.set_title(
+                label("viz.label.gc_distribution", canvas.lang),
+                loc="left",
+                fontsize="small",
+                color=theme_in_use.muted,
+            ),
+            right,
         )
         canvas.default_title = label(
             "viz.label.gc_title", canvas.lang, name=data.variable, by=data.by
