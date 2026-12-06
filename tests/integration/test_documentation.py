@@ -87,9 +87,9 @@ def test_the_figures_of_each_family_are_in_the_chapter_of_their_family() -> None
     assert set(table["family"]) == set(chapters), "a family has no chapter in the documentation"
     for family, number in chapters.items():
         start = whole.index(f"### {number} ")
-        end = whole.find("\n### ", start + 1)
-        end = end if end != -1 else whole.find("\n## ", start + 1)
-        chapter = whole[start:end]
+        # the chapter ends at the next heading of its level or of the level above
+        ends = [whole.find(mark, start + 1) for mark in ("\n### ", "\n## ")]
+        chapter = whole[start : min(end for end in ends if end != -1)]
         for name in table.index[table["family"] == family]:
             assert f"`{name}`" in chapter, f"{name} is not in the chapter {number} ({family})"
 
