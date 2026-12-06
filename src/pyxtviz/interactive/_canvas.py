@@ -52,6 +52,9 @@ HOVER_TEXT = "<b>%{text}</b><br>%{x}<br>%{y:.4g}<extra></extra>"
 #: From this many points, a cloud is drawn by the graphics card (``Scattergl``).
 WEBGL_FROM = 20_000
 
+#: The first character of a matplotlib hatch, as the shape of a plotly pattern.
+_PATTERNS = {"/": "/", "\\": "\\", "x": "x", "-": "-", "|": "|", "+": "+", ".": ".", "o": "."}
+
 #: The size of a theme is in inches; a plotly figure is in pixels.
 PIXELS_PER_INCH = 96
 
@@ -467,6 +470,36 @@ class Scene:
             showlegend=False,
             **where,
         )
+
+    def pattern(self, index: int, colour: str) -> dict[str, Any] | None:
+        """Return the ``fillpattern`` of the ``index``-th filled area, or ``None`` for a plain fill.
+
+        Only a theme that lists hatches (``mono``, ``accessible``) gives any, in the order of the
+        colours, so that areas stay apart without their colours.
+
+        Parameters
+        ----------
+        index
+            Rank of the area (0 for the first).
+        colour
+            Colour ``#rrggbb`` of the area, which stays the background of the pattern.
+
+        Returns
+        -------
+        dict or None
+            For example ``{"shape": "/", ...}``, to pass as ``fillpattern`` or ``marker_pattern``.
+        """
+        hatches = self.theme.hatches
+        shape = _PATTERNS.get((hatches[index % len(hatches)] or " ")[:1]) if hatches else None
+        if shape is None:
+            return None
+        return {
+            "shape": shape,
+            "bgcolor": colour,
+            "fgcolor": self.theme.ink,
+            "size": 6,
+            "solidity": 0.25,
+        }
 
     def height_for_rows(self, per_row: int, extra: int = 80) -> None:
         """Make the figure ``per_row`` pixels high per row of panels, unless ``height=`` is set."""
