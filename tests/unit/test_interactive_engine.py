@@ -42,6 +42,19 @@ def test_a_figure_that_has_the_name_of_its_family_is_the_figure_not_the_folder()
     assert xv.interactive.distribution.__module__ == "pyxtviz.interactive.distribution.distribution"
 
 
+def test_a_figure_of_the_name_of_its_family_is_found_whatever_was_loaded_first() -> None:
+    code = textwrap.dedent(
+        """
+        import pyxtviz as xv
+        xv.interactive.density_compare  # loads the folder interactive/distribution/ first
+        assert callable(xv.interactive.distribution), xv.interactive.distribution
+        """
+    )
+    root = Path(__file__).resolve().parents[2]
+    done = subprocess.run([sys.executable, "-I", "-c", code], cwd=root, capture_output=True)
+    assert done.returncode == 0, done.stderr.decode()[-600:]
+
+
 def test_an_unknown_family_is_refused_as_for_the_matplotlib_figures() -> None:
     with pytest.raises(VizError) as error:
         xv.interactive.list_kinds("nothing")

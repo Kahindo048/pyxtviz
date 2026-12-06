@@ -14,7 +14,7 @@ plotly is imported when the scene is opened, never when this module is.
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable, Iterator, Sequence
 from contextlib import contextmanager
 from math import sqrt
 from typing import TYPE_CHECKING, Any
@@ -279,6 +279,51 @@ class Scene:
             yshift=yshift,
             font={"color": colour, "size": 12},
         )
+
+    def end_labels(self, x: Any, rows: Any, names: Sequence[str], colours: Sequence[str]) -> None:
+        """Name each line at its last observed point, moving the names apart so they stay readable.
+
+        Parameters
+        ----------
+        x
+            Abscissae shared by the lines.
+        rows
+            One row of values per line (``NaN`` where not observed).
+        names
+            The name of each line.
+        colours
+            The colour of each name.
+        """
+        ends: list[tuple[int, int, float]] = []
+        for index, row in enumerate(rows):
+            observed = np.flatnonzero(~np.isnan(np.asarray(row, dtype=float)))
+            if observed.size:
+                ends.append((index, int(observed[-1]), float(row[observed[-1]])))
+        if not ends:
+            return
+        everything = np.concatenate([np.asarray(r, dtype=float).ravel() for r in rows])
+        low, high = float(np.nanmin(everything)), float(np.nanmax(everything))
+        height = (self._size[1] or round(self.theme.panel_height * PIXELS_PER_INCH)) - 110
+        scale = height / (high - low if high > low else 1.0)
+        placed: list[float] = []
+        shifts: dict[int, float] = {}
+        for index, _, value in sorted(ends, key=lambda e: e[2]):
+            position = (value - low) * scale
+            if placed and position < placed[-1] + 14:
+                position = placed[-1] + 14  # at least 14 pixels between two names
+            shifts[index] = position - (value - low) * scale
+            placed.append(position)
+        for index, last, value in ends:
+            self.fig.add_annotation(
+                x=x[last],
+                y=value,
+                text=names[index],
+                showarrow=False,
+                xanchor="left",
+                xshift=4,
+                yshift=shifts[index],
+                font={"color": colours[index], "size": 12},
+            )
 
     def band(
         self,

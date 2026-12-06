@@ -160,11 +160,17 @@ def _import(name: str, family: str) -> Callable[..., Any]:
 
     Importing ``interactive/<family>/`` binds the folder to the name of the family on the package;
     when a figure has the name of its family (``distribution``) that would hide the figure behind
-    the folder, so the function is put there after the import.
+    the folder, so the figure is put there (or the folder removed until the figure is loaded).
     """
     importlib.import_module(f"{_PACKAGE}.{family}.{name}")
     figure = INTERACTIVE[name]
-    setattr(importlib.import_module(_PACKAGE), name, figure)
+    parent = importlib.import_module(_PACKAGE)
+    if family in _index():  # a figure has the name of this family: never leave the folder there
+        if family in INTERACTIVE:
+            setattr(parent, family, INTERACTIVE[family])
+        else:
+            vars(parent).pop(family, None)  # the figure is loaded when it is asked for
+    setattr(parent, name, figure)
     return figure
 
 
