@@ -8,6 +8,7 @@ import pytest
 import pyxtpanel as xt
 from scipy.stats import gaussian_kde
 
+from _compat import integral
 from _panels import synthetic_panel
 from pyxtviz import data
 from pyxtviz._errors import VizError
@@ -32,7 +33,7 @@ def test_each_ridge_is_the_density_of_the_values_of_its_period() -> None:
         assert result.median[row] == pytest.approx(np.median(values))
         theirs = gaussian_kde(values, bw_method=result.bandwidth / values.std(ddof=1))(result.grid)
         assert np.abs(result.density[row] - theirs).max() < 0.01 * theirs.max() + 0.005
-        assert np.trapezoid(result.density[row], result.grid) == pytest.approx(1.0, abs=0.02)
+        assert integral(result.density[row], result.grid) == pytest.approx(1.0, abs=0.02)
 
 
 def test_one_bandwidth_serves_every_period() -> None:

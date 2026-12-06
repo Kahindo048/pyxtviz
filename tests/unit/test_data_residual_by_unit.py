@@ -67,7 +67,8 @@ def test_the_statistic_is_that_of_pyxtpanel_on_the_same_residuals() -> None:
     centred = frame["growth"] - frame.groupby("country")["growth"].transform("mean")
     sizes = frame.groupby("country").size().to_numpy()
     own = run_test("wald_groupwise", centred.to_numpy(), np.concatenate([[0], np.cumsum(sizes)]))
-    assert result.statistic == pytest.approx(own.statistic) and result.pvalue == own.pvalue
+    assert result.statistic == pytest.approx(own.statistic)
+    assert result.pvalue == pytest.approx(own.pvalue, rel=1e-9, abs=0)
     assert result.n_tested == 60 and result.median_t == float(np.median(sizes))
     np.testing.assert_allclose(np.sort(result.sd)[::-1], result.sd)
 

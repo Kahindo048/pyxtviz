@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 
 import pyxtviz as xv
+from _compat import supylabel
 from _panels import synthetic_panel
 from pyxtviz import data
 from pyxtviz._errors import VizError
@@ -56,9 +57,9 @@ def test_the_title_gives_the_units_clustered_and_the_axis_the_unit_of_measure() 
     assert (
         f"60 of 60 units clustered, {result.n_filled} with holes filled" in fig._suptitle.get_text()
     )
-    assert fig.get_supylabel() == "growth (standard deviations)"
+    assert supylabel(fig) == "growth (standard deviations)"
     raw = xv.trajectory_clusters(PANEL, "growth", shape=False)
-    assert raw.get_supylabel() == "growth"
+    assert supylabel(raw) == "growth"
 
 
 def test_the_number_of_clusters_reaches_the_computation() -> None:

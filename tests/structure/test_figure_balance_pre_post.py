@@ -9,6 +9,7 @@ from matplotlib.collections import PathCollection
 from matplotlib.figure import Figure
 
 import pyxtviz as xv
+from _compat import box
 from _panels import synthetic_panel
 from pyxtviz import data
 from pyxtviz._errors import VizError
@@ -38,7 +39,8 @@ def test_there_are_two_dots_per_covariate_at_its_differences_before_and_after() 
 def test_the_grey_band_is_the_threshold_and_the_axis_is_symmetric() -> None:
     ax = xv.balance_pre_post(PANEL, COVARIATES, indicator="reform", threshold=0.15)
     (band,) = ax.patches
-    assert band.get_x() == pytest.approx(-0.15) and band.get_width() == pytest.approx(0.3)
+    x, _, width, _ = box(band)
+    assert x == pytest.approx(-0.15) and width == pytest.approx(0.3)
     low, high = ax.get_xlim()
     assert low == -high and high > 0.15
 

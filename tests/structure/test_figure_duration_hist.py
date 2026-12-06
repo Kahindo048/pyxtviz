@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 
 import pyxtviz as xv
+from _compat import suptitle
 from _panels import synthetic_panel
 from pyxtviz import data
 from pyxtviz._errors import VizError
@@ -53,14 +54,12 @@ def test_a_curve_that_never_reaches_a_half_says_so() -> None:
 
 
 def test_the_figure_has_its_title_and_the_french_version_is_in_french() -> None:
-    assert (
-        xv.duration_hist(PANEL, "regime").get_suptitle() == "How long the spells of regime = 2 last"
-    )
+    assert suptitle(xv.duration_hist(PANEL, "regime")) == "How long the spells of regime = 2 last"
     fig = xv.duration_hist(PANEL, "regime", lang="fr")
-    assert fig.get_suptitle() == "Durée des épisodes où regime = 2"
+    assert suptitle(fig) == "Durée des épisodes où regime = 2"
     assert fig.axes[0].get_ylabel() == "Épisodes"
     assert "durée médiane : 1" in [t.get_text() for t in fig.axes[1].texts]
-    assert xv.duration_hist(PANEL, "regime", title="").get_suptitle() == ""
+    assert suptitle(xv.duration_hist(PANEL, "regime", title="")) == ""
 
 
 def test_a_bad_call_is_refused_and_nothing_leaks_into_the_settings_of_matplotlib() -> None:

@@ -6,6 +6,8 @@ All notable changes are recorded here. The project follows [Semantic Versioning]
 
 ### Changed
 - Requires `pyxtpanel>=0.0.4`: 0.0.3 brings the extension contract (`pyxtpanel.extend`, without which nothing imports), 0.0.4 a `level_shifts` fast enough for the guard on a million rows (0.4 s instead of about 35 s on 100 000 units).
+- `rank_stability` (a little more height in a large font), `group_comparison` (the title of the right panel) and `attrition` (the label of the side panel) keep their text inside the picture with the `slides` theme (16 pt, DejaVu Sans); the text of the last two is wrapped to the width of its axes.
+- `density_compare` computes the overlap with the trapezoid rule by hand: `np.trapezoid` exists from numpy 2.0 only and the package accepts numpy 1.24.
 
 ### Added
 - The figures of waves 2 and 3 (plan E.2 to K.3, 56 figures, 86 in all with the eight migrated ones and wave 1): each has a computation in `pyxtviz.data` tested by hand or against a loop, a drawing, a structure test, a gallery entry and a guard on a million rows. `rejection_rates` (K.3.4) simulates the size and the power of a panel test on the shape of the panel (its calendar, its holes, a sample of its units) instead of reading a table of results.

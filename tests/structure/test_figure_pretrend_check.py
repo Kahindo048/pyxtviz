@@ -8,6 +8,7 @@ import pytest
 from matplotlib.figure import Figure
 
 import pyxtviz as xv
+from _compat import box
 from _panels import synthetic_panel
 from pyxtviz import data
 from pyxtviz._errors import VizError
@@ -53,7 +54,8 @@ def test_the_lines_are_named_with_their_number_of_units_and_the_note_gives_the_s
 def test_the_periods_after_the_event_are_shaded_and_the_event_is_marked() -> None:
     ax = xv.pretrend_check(PANEL, "growth", indicator="reform", window=(-3, 2))
     (span,) = ax.patches
-    assert span.get_x() == -0.5 and span.get_x() + span.get_width() == pytest.approx(2.5)
+    x, _, width, _ = box(span)
+    assert x == -0.5 and x + width == pytest.approx(2.5)
     result = data.pretrend_check(PANEL, "growth", indicator="reform", window=(-3, 2))
     assert result.steps.tolist() == [-3, -2, -1, 0, 1, 2]
 

@@ -8,6 +8,7 @@ import pytest
 from matplotlib.figure import Figure
 
 import pyxtviz as xv
+from _compat import box
 from _panels import synthetic_panel
 from pyxtviz import data
 from pyxtviz._errors import VizError
@@ -37,7 +38,8 @@ def test_the_common_window_is_shaded_and_named() -> None:
     result = data.event_coverage(PANEL, indicator="reform", required=0.8)
     assert result.window == (0, 1)
     (span,) = ax.patches
-    assert span.get_x() == -0.5 and span.get_x() + span.get_width() == pytest.approx(1.5)
+    x, _, width, _ = box(span)
+    assert x == -0.5 and x + width == pytest.approx(1.5)
     texts = [t.get_text() for t in ax.texts]
     assert "80% or more of the 60 treated units observed from 0 to +1" in texts
     strict = [t.get_text() for t in xv.event_coverage(PANEL, indicator="reform").texts]

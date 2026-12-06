@@ -11,6 +11,7 @@ import pyxtpanel as xt
 from pyxtpanel import DataError, TimeAxisError
 from pyxtpanel.contract import PanelArrays
 
+from _compat import month_end, quarter_end
 from pyxtviz._errors import VizError, VizWarning
 from pyxtviz.data._common import (
     MAX_HIGHLIGHT,
@@ -449,8 +450,8 @@ def test_dates_are_not_accepted_on_a_calendar_of_integers() -> None:
 
 def dated(freq: str) -> xt.PanelData:
     stamps = {
-        "M": pd.date_range("2020-01-31", periods=12, freq="ME"),
-        "Q": pd.date_range("2019-03-31", periods=8, freq="QE"),
+        "M": pd.date_range("2020-01-31", periods=12, freq=month_end()),
+        "Q": pd.date_range("2019-03-31", periods=8, freq=quarter_end()),
     }[freq]
     frame = pd.DataFrame({"id": np.repeat([1, 2], len(stamps)), "t": np.tile(stamps, 2)})
     frame["gdp"] = np.arange(len(frame), dtype=float)

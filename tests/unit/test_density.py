@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 from scipy.stats import gaussian_kde
 
+from _compat import integral
 from pyxtviz.data._density import GRID_POINTS, density, grid_for, silverman
 
 
@@ -25,7 +26,7 @@ def test_the_estimate_is_that_of_scipy_within_the_error_of_the_counting() -> Non
     theirs = gaussian_kde(values, bw_method=h / values.std(ddof=1))(grid)
     assert grid.size == GRID_POINTS
     assert np.abs(ours - theirs).max() < 0.005 * theirs.max()
-    assert np.trapezoid(ours, grid) == pytest.approx(1.0, abs=1e-3)
+    assert integral(ours, grid) == pytest.approx(1.0, abs=1e-3)
 
 
 def test_a_wide_kernel_on_a_short_grid_keeps_the_length_of_the_grid() -> None:

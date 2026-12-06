@@ -7,6 +7,7 @@ import pytest
 import pyxtpanel as xt
 from scipy.stats import gaussian_kde
 
+from _compat import integral
 from _panels import synthetic_panel
 from pyxtviz import data
 from pyxtviz._errors import VizError
@@ -33,13 +34,13 @@ def test_each_curve_is_the_density_of_the_values_of_its_group_with_one_bandwidth
         assert result.mean[row] == pytest.approx(values.mean())
         theirs = gaussian_kde(values, bw_method=result.bandwidth / values.std(ddof=1))(result.grid)
         assert np.abs(result.density[row] - theirs).max() < 0.02 * theirs.max() + 0.005
-        assert np.trapezoid(result.density[row], result.grid) == pytest.approx(1.0, abs=0.03)
+        assert integral(result.density[row], result.grid) == pytest.approx(1.0, abs=0.03)
 
 
 def test_two_groups_have_an_overlap_between_zero_and_one() -> None:
     same = data.density_compare(PANEL, "growth", by="year", time=(2000, 2001))
     assert same.overlap is not None and 0.5 < same.overlap < 1.0
-    area = np.trapezoid(np.minimum(same.density[0], same.density[1]), same.grid)
+    area = integral(np.minimum(same.density[0], same.density[1]), same.grid)
     assert same.overlap == pytest.approx(area)
     assert data.density_compare(PANEL, "growth", by="region").overlap is None  # three groups
 

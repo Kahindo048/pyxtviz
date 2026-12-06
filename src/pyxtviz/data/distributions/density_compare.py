@@ -134,7 +134,9 @@ def density_compare(
     rows = np.array([density(v, grid, bandwidth) for v in samples.values])
     overlap = None
     if samples.n_groups == 2:
-        overlap = float(np.trapezoid(np.minimum(rows[0], rows[1]), grid))
+        # the trapezoid rule by hand: ``np.trapezoid`` exists from numpy 2.0 only
+        common = np.minimum(rows[0], rows[1])
+        overlap = float(np.sum(np.diff(grid) * (common[1:] + common[:-1])) / 2)
     return DensityCompareData(
         variable=samples.variable,
         automatic=samples.automatic,

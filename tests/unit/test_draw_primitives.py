@@ -9,6 +9,7 @@ from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
 from matplotlib.patches import Patch
 
+from _compat import labels_on_bottom
 from pyxtviz.draw.annotate import corner_note, legend_below
 from pyxtviz.draw.bands import draw_band, draw_line_with_band
 from pyxtviz.draw.groups import MAX_COLOURED, group_colors
@@ -47,7 +48,7 @@ def test_the_last_panel_of_each_column_carries_the_tick_labels_even_in_a_partial
 
     fig = Figure()
     shown, every = small_multiples(fig, 6, max_columns=4)  # 4 panels, then 2, then 2 spare
-    labelled = [ax.xaxis.get_tick_params()["labelbottom"] for ax in shown]
+    labelled = [labels_on_bottom(ax) for ax in shown]
     # panels 0 and 1 have one below (4 and 5); panels 2, 3, 4 and 5 are the last of their column
     assert labelled == [False, False, True, True, True, True]
     assert [ax.get_visible() for ax in every] == [True] * 6 + [False] * 2

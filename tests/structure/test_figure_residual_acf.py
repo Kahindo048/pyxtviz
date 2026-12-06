@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 
 import pyxtviz as xv
+from _compat import suptitle
 from _panels import synthetic_panel
 from pyxtviz import data
 from pyxtviz._errors import VizError
@@ -48,7 +49,7 @@ def test_the_expected_value_of_the_differences_and_the_slope_are_written() -> No
     texts = [t.get_text() for t in fig.axes[1].texts]
     assert "independent errors: -0.5" in texts
     assert f"slope {result.test.slope:.2f} (se {result.test.stderr:.2f}) against -0.5" in texts
-    assert fig.get_suptitle() == (
+    assert suptitle(fig) == (
         f"growth: autocorrelation of the residuals, slope test F(1, 59) = "
         f"{result.test.statistic:.2f} (p = {result.test.pvalue:.3f})"
     )
@@ -61,11 +62,11 @@ def test_the_number_of_lags_can_be_chosen() -> None:
 
 def test_the_french_version_names_the_figure_in_french() -> None:
     fig = xv.residual_acf(PANEL, "growth", lang="fr")
-    assert fig.get_suptitle().startswith("growth : autocorrélation des résidus, test de la pente")
+    assert suptitle(fig).startswith("growth : autocorrélation des résidus, test de la pente")
     assert fig.axes[0].get_ylabel() == "Autocorrélation"
     assert fig.axes[0].get_title(loc="left") == "résidus"
     assert "erreurs indépendantes : -0,5" in [t.get_text() for t in fig.axes[1].texts]
-    assert xv.residual_acf(PANEL, "growth", title="").get_suptitle() == ""
+    assert suptitle(xv.residual_acf(PANEL, "growth", title="")) == ""
 
 
 def test_a_bad_call_is_refused_and_nothing_leaks_into_the_settings_of_matplotlib() -> None:

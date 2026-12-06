@@ -6,9 +6,9 @@ import matplotlib
 import numpy as np
 import pytest
 from matplotlib.figure import Figure
-from matplotlib.patches import Rectangle
 
 import pyxtviz as xv
+from _compat import box
 from _panels import synthetic_panel
 from pyxtviz import data
 from pyxtviz._errors import VizError
@@ -46,9 +46,10 @@ def test_the_level_is_a_dashed_line_inside_a_band_of_the_monte_carlo_error() -> 
         line for line in ax.lines if line.get_linestyle() == "--" and line.get_marker() != "o"
     ]
     assert len(dashed) == 1 and dashed[0].get_ydata()[0] == pytest.approx(0.1)
-    band = next(p for p in ax.patches if isinstance(p, Rectangle))
-    assert band.get_height() == pytest.approx(2 * result.band)
-    assert band.get_y() == pytest.approx(0.1 - result.band)
+    (band,) = ax.patches
+    _, y, _, height = box(band)
+    assert height == pytest.approx(2 * result.band)
+    assert y == pytest.approx(0.1 - result.band)
     assert "level 10 %" in [t.get_text() for t in ax.texts]
 
 

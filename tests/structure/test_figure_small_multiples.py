@@ -8,6 +8,7 @@ import pytest
 from matplotlib.figure import Figure
 
 import pyxtviz as xv
+from _compat import labels_on_bottom
 from _panels import synthetic_panel
 from pyxtviz._errors import VizError
 from pyxtviz.style._theme import get_theme
@@ -52,7 +53,7 @@ def test_the_panels_share_both_axes() -> None:
 
 def test_the_last_panel_of_each_column_shows_the_years_even_in_a_partial_row() -> None:
     fig = xv.small_multiples(PANEL, "growth", sample=6)  # 4 panels, then 2
-    labelled = [ax.xaxis.get_tick_params()["labelbottom"] for ax in shown(fig)]
+    labelled = [labels_on_bottom(ax) for ax in shown(fig)]
     assert labelled == [False, False, True, True, True, True]
 
 

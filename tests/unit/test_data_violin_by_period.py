@@ -7,6 +7,7 @@ import pandas as pd
 import pytest
 import pyxtpanel as xt
 
+from _compat import integral
 from _panels import synthetic_panel, unbalanced_panel
 from pyxtviz import data
 from pyxtviz._errors import VizError, VizWarning
@@ -68,7 +69,7 @@ def test_the_density_of_a_large_normal_sample_is_the_normal_density() -> None:
     near = np.abs(result.grid) < 1.0  # where the estimate is good
     expected = np.exp(-(result.grid[near] ** 2) / 2) / np.sqrt(2 * np.pi)
     np.testing.assert_allclose(result.density[0][near], expected, atol=0.03)
-    area = np.trapezoid(np.nan_to_num(result.density[0]), result.grid)
+    area = integral(np.nan_to_num(result.density[0]), result.grid)
     assert area == pytest.approx(1.0, abs=0.02)  # the grid covers the sample, so it is a density
 
 

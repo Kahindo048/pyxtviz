@@ -40,8 +40,8 @@ def test_the_correlations_are_written_by_hand() -> None:
 def test_the_correlations_and_the_overall_one_are_those_of_pandas() -> None:
     result = data.corr_over_time(PANEL, "income", "growth")
     frame = PANEL.frame.dropna(subset=["income", "growth"])
-    expected = frame.groupby("year").apply(
-        lambda g: g["income"].corr(g["growth"]), include_groups=False
+    expected = frame.groupby("year")[["income", "growth"]].apply(
+        lambda g: g["income"].corr(g["growth"])
     )
     np.testing.assert_allclose(result.r, expected.to_numpy())
     assert result.overall == pytest.approx(frame["income"].corr(frame["growth"]))

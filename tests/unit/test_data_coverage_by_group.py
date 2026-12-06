@@ -41,7 +41,10 @@ def test_the_counts_are_those_of_pandas() -> None:
     for index, name in enumerate(result.labels):
         got = pd.Series(result.observed[index], index=result.positions + 2000)
         pd.testing.assert_series_equal(
-            got.astype("int64"), expected[name].astype("int64"), check_names=False
+            got.astype("int64"),
+            expected[name].astype("int64"),
+            check_names=False,
+            check_index_type=False,  # the year is int32 in the panel, int64 here: same values
         )
 
 
