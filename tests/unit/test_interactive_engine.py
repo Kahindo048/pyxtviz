@@ -30,7 +30,8 @@ def test_the_namespace_lists_the_figures_that_have_an_interactive_version() -> N
     assert "scatter" in xv.interactive.list_kinds("relations")
     assert {"heatmap_unit_time", "lines"} <= set(xv.interactive.list_kinds("dynamics"))
     assert set(xv.interactive.list_kinds("dynamics")) <= set(xv.list_kinds("dynamics"))
-    assert xv.interactive.list_kinds("events") == []
+    assert "event_heatmap" in xv.interactive.list_kinds("events")
+    assert set(xv.interactive.list_kinds("events")) <= set(xv.list_kinds("events"))
     assert "lines" in dir(xv.interactive) and "interactive" in dir(xv)
 
 
