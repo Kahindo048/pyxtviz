@@ -14,13 +14,15 @@ plotly is imported when the scene is opened, never when this module is.
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
+from math import sqrt
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from pyxtpanel.extend import Lang, message, register_messages
 
+from pyxtviz.draw.points import point_style
 from pyxtviz.style._check import check_style_options, error
 from pyxtviz.style._theme import Theme
 from pyxtviz.style.context import resolve_theme
@@ -30,7 +32,25 @@ from pyxtviz.style.palettes import PALETTES, Palette, resolve_palette
 if TYPE_CHECKING:
     import plotly.graph_objects as go
 
-__all__ = ["PIXELS_PER_INCH", "Scene", "open_scene", "with_opacity"]
+__all__ = [
+    "HOVER",
+    "HOVER_TEXT",
+    "PIXELS_PER_INCH",
+    "WEBGL_FROM",
+    "Scene",
+    "join_lines",
+    "open_scene",
+    "with_opacity",
+]
+
+#: Hover of a line named by its trace: the name, the abscissa and the value.
+HOVER = "<b>%{fullData.name}</b><br>%{x}<br>%{y:.4g}<extra></extra>"
+
+#: Hover of a trace that joins many lines: the name of the line is the ``text`` of each point.
+HOVER_TEXT = "<b>%{text}</b><br>%{x}<br>%{y:.4g}<extra></extra>"
+
+#: From this many points, a cloud is drawn by the graphics card (``Scattergl``).
+WEBGL_FROM = 20_000
 
 #: The size of a theme is in inches; a plotly figure is in pixels.
 PIXELS_PER_INCH = 96
@@ -43,6 +63,8 @@ register_messages(
             "fr": "les figures interactives ont besoin de plotly : pip install "
             '"pyxtviz[interactive]".',
         },
+        "viz.interactive.median": {"en": "median", "fr": "médiane"},
+        "viz.interactive.mean": {"en": "mean", "fr": "moyenne"},
         "viz.option.size": {
             "en": "{name} must be None or a positive number of pixels, got {given!r}.",
             "fr": "{name} doit valoir None ou un nombre de pixels positif, reçu {given!r}.",
@@ -229,7 +251,7 @@ class Scene:
             col=col,
         )
 
-    def end_label(self, x: Any, values: Any, text: str, colour: str) -> None:
+    def end_label(self, x: Any, values: Any, text: str, colour: str, *, yshift: int = 0) -> None:
         """Name a line at its last observed point (a highlighted unit).
 
         Parameters
@@ -240,6 +262,8 @@ class Scene:
             The name.
         colour
             Colour of the text, usually that of the line.
+        yshift
+            Pixels to move the name up (negative: down), so that two names do not overlap.
         """
         observed = np.flatnonzero(~np.isnan(np.asarray(values, dtype=float)))
         if observed.size == 0:
@@ -252,6 +276,7 @@ class Scene:
             showarrow=False,
             xanchor="left",
             xshift=4,
+            yshift=yshift,
             font={"color": colour, "size": 12},
         )
 
@@ -300,6 +325,104 @@ class Scene:
             **where,
         )
 
+    def hline(
+        self, y: float, colour: str, *, dash: str = "dot", width: float = 1.0, **where: Any
+    ) -> None:
+        """Draw a horizontal reference line across the plot area (zero, a base of 100).
+
+        Parameters
+        ----------
+        y
+            Height of the line, in data units.
+        colour
+            Colour ``#rrggbb``.
+        dash
+            Plotly dash: ``"solid"``, ``"dot"``, ``"dash"``.
+        width
+            Width in pixels.
+        **where
+            ``row`` and ``col`` of the panel, when there are several.
+        """
+        self.fig.add_shape(
+            type="line",
+            xref="x domain",
+            yref="y",
+            x0=0,
+            x1=1,
+            y0=y,
+            y1=y,
+            layer="below",
+            line={"color": colour, "width": width, "dash": dash},
+            **where,
+        )
+
+    def vline(
+        self, x: Any, colour: str, *, dash: str = "solid", width: float = 1.0, **where: Any
+    ) -> None:
+        """Draw a vertical reference line across the plot area (a base period, an event).
+
+        Parameters
+        ----------
+        x
+            Position of the line, in data units (a date works).
+        colour
+            Colour ``#rrggbb``.
+        dash
+            Plotly dash: ``"solid"``, ``"dot"``, ``"dash"``.
+        width
+            Width in pixels.
+        **where
+            ``row`` and ``col`` of the panel, when there are several.
+        """
+        self.fig.add_shape(
+            type="line",
+            xref="x",
+            yref="y domain",
+            x0=x,
+            x1=x,
+            y0=0,
+            y1=1,
+            layer="below",
+            line={"color": colour, "width": width, "dash": dash},
+            **where,
+        )
+
+    def cloud(
+        self, x: Any, y: Any, colour: str, hovertemplate: str, *, name: str = "", **where: Any
+    ) -> None:
+        """Draw a cloud of points in the style that suits their number (size, opacity, WebGL).
+
+        Parameters
+        ----------
+        x, y
+            The points.
+        colour
+            Colour ``#rrggbb``.
+        hovertemplate
+            What the pointer says over a point (plotly template).
+        name
+            Name of the trace.
+        **where
+            ``row`` and ``col`` of the panel, when there are several.
+        """
+        style = point_style(int(np.size(x)))
+        kind = self.fig.add_scattergl if np.size(x) >= WEBGL_FROM else self.fig.add_scatter
+        kind(
+            x=x,
+            y=y,
+            mode="markers",
+            name=name,
+            marker={
+                "color": colour,
+                "size": round(sqrt(style.size) * PIXELS_PER_INCH / 72, 1),
+                "opacity": style.alpha,
+                "line": {"width": 0.6, "color": self.theme.background},
+            },
+            hovertemplate=hovertemplate,
+            showlegend=False,
+            **where,
+        )
+
     def height_for_rows(self, per_row: int, extra: int = 80) -> None:
         """Make the figure ``per_row`` pixels high per row of panels, unless ``height=`` is set."""
         if self._size[1] is None:
@@ -342,6 +465,41 @@ class Scene:
         fig.update_yaxes(**axis)
         if self._legend is not None:
             fig.update_layout(showlegend=self._legend)
+
+
+def _plain(x: Any) -> list[Any]:
+    """Return the abscissae as a list plotly reads: datetimes as ``datetime``, not nanoseconds."""
+    values = np.asarray(x)
+    if values.dtype.kind == "M":
+        return list(values.astype("datetime64[ms]").astype(object))
+    return list(values.tolist())
+
+
+def join_lines(lines: Iterable[tuple[Any, Any, str]]) -> tuple[list[Any], list[Any], list[str]]:
+    """Join many lines into the data of one trace, cut between the lines (``None`` separators).
+
+    Hundreds of grey lines drawn as one trace stay light; the name of each line is kept per point
+    so that the pointer can say which one it is over.
+
+    Parameters
+    ----------
+    lines
+        ``(x, y, name)`` of each line; a ``NaN`` in ``y`` cuts the line too.
+
+    Returns
+    -------
+    tuple of list
+        ``x``, ``y`` and the name of the line of each point (use as ``text=`` with ``%{text}``).
+    """
+    xs: list[Any] = []
+    ys: list[Any] = []
+    names: list[str] = []
+    for x, y, name in lines:
+        pieces = _plain(x)
+        xs += [*pieces, None]
+        ys += [*np.asarray(y, dtype=float).tolist(), None]
+        names += [name] * (len(pieces) + 1)
+    return xs, ys, names
 
 
 def with_opacity(colour: str, opacity: float) -> str:

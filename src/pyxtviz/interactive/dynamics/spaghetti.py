@@ -17,7 +17,7 @@ from pyxtpanel.extend import ExtendedPanelLike, Lang
 
 from pyxtviz.data.dynamics.spaghetti import spaghetti as compute
 from pyxtviz.draw.time_axis import time_values
-from pyxtviz.interactive._canvas import open_scene
+from pyxtviz.interactive._canvas import join_lines, open_scene
 from pyxtviz.interactive._spec import register_interactive
 from pyxtviz.style.labels import label, sample_note
 
@@ -106,24 +106,17 @@ def spaghetti(
         )
         calendar, theme_in_use, fig = panel.calendar, scene.theme, scene.fig
         marked = {int(code): i for i, code in enumerate(data.selection.highlight.tolist())}
-        grey_x: list[Any] = []
-        grey_y: list[Any] = []
-        grey_text: list[Any] = []
+        grey_lines: list[tuple[Any, Any, str]] = []
         coloured = []
-        n_grey = 0
         for line in data.lines:
             positions, values = line.broken()
             x = time_values(calendar, positions)
             if line.code in marked:
                 coloured.append((line, x, values, marked[line.code]))
             elif len(x):
-                n_grey += 1
-                grey_x += [
-                    *x.tolist(),
-                    None,
-                ]  # None cuts the line: one trace for all the grey units
-                grey_y += [*np.asarray(values, dtype=float).tolist(), None]
-                grey_text += [str(line.label)] * (len(x) + 1)
+                grey_lines.append((x, values, str(line.label)))
+        grey_x, grey_y, grey_text = join_lines(grey_lines)
+        n_grey = len(grey_lines)
         if grey_x:
             trace = fig.add_scattergl if len(grey_x) >= WEBGL_FROM else fig.add_scatter
             trace(
