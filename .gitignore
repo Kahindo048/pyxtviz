@@ -24,3 +24,8 @@ dist/
 .idea/
 Thumbs.db
 desktop.ini
+
+# documents internes de conception et de suivi (pas publiés) : plan, catalogue, architecture, contexte
+/interne/
+# consignes de l'assistant de développement
+/CLAUDE.md

@@ -139,7 +139,7 @@ skip_covered = true
 exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError"]
 
 # ---------------------------------------------------------------- import-linter
-# The layers are those of ARCHITECTURE.md section 4.  Only the foundation layers exist in the
+# The layers of the package, from the foundation up.  Only the foundation layers exist in the
 # skeleton; each layer is added to the contract when its first module is written (plan block C).
 [tool.importlinter]
 root_package = "pyxtviz"

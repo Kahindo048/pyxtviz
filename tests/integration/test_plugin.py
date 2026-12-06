@@ -11,6 +11,7 @@ from __future__ import annotations
 import importlib.metadata
 import inspect
 import sys
+import warnings
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -68,7 +69,10 @@ def test_a_malformed_call_gives_the_same_message_by_the_three_paths(
 
 def test_a_figure_of_pyxtpanel_is_still_drawn_and_wins(installed: Kinds) -> None:
     pytest.importorskip("matplotlib")
-    assert PANEL.plot("lines", variable="gdp").__class__.__name__ == "Figure"
+    with warnings.catch_warnings():
+        # from pyxtpanel 0.0.5 the figure is a deprecated alias: it warns, and still draws
+        warnings.simplefilter("ignore", DeprecationWarning)
+        assert PANEL.plot("lines", variable="gdp").__class__.__name__ == "Figure"
 
 
 def test_an_unknown_figure_lists_the_figures_of_both_packages(installed: Kinds) -> None:

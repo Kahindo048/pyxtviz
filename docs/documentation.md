@@ -56,16 +56,22 @@ xv.kind_info("attrition").question["en"]
 ```
 
 The same list is in [guide.md](guide.md) ("which question, which figure"), and every figure with
-its picture and its call is in the [gallery](gallery/figures.md). `xv.plot(panel, "lines",
-variable="growth")` draws a figure by its name, and `panel.plot("lines", variable="growth")` does
-the same from a `pyxtpanel` panel (the figures are found through the entry point
-`pyxtpanel.plot_kinds`). All three give the same figure and the same error for a malformed call.
+its picture and its call is in the [gallery](gallery/figures.md). `xv.plot(panel, "heatmap_unit_time",
+variable="growth")` draws a figure by its name, and `panel.plot("heatmap_unit_time",
+variable="growth")` does the same from a `pyxtpanel` panel (the figures are found through the entry
+point `pyxtpanel.plot_kinds`). All three ways (`xv.<figure>(...)` too) give the same figure and the
+same error for a malformed call.
 
 ```python
-by_name = xv.plot(panel, "lines", variable="growth")
-from_panel = panel.plot("lines", variable="growth")
-assert len(by_name.axes) == len(from_panel.axes)
+by_name = xv.plot(panel, "heatmap_unit_time", variable="growth")
+from_panel = panel.plot("heatmap_unit_time", variable="growth")
+assert len(by_name.figure.axes) == len(from_panel.figure.axes)
 ```
+
+The eight figures that `pyxtpanel` used to draw itself (`lines`, `distribution`, `scatter`,
+`attrition`, `balance_cost`, `participation`, `states` and `transition`) still answer to
+`panel.plot(...)` there, from `pyxtpanel` 0.0.5, as deprecated aliases: they warn, then call this
+package. Call `xv.<figure>(panel, ...)` instead.
 
 Leave the variable out and a numeric one that changes over time is chosen, **with a warning** that
 names it: ask for the variable you mean.

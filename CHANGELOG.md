@@ -5,6 +5,7 @@ All notable changes are recorded here. The project follows [Semantic Versioning]
 ## [Unreleased]
 
 ### Changed
+- The internal working documents (`PLAN.md`, `CATALOGUE.md`, `ARCHITECTURE.md`, `CONTEXTE.md`, `ETAT_DES_LIEUX.md`, and `CLAUDE.md`) are no longer published: they stay on the developer's disk, in `interne/` (ignored by git), and the CI no longer checks the progress table. `docs/documentation.md` shows `panel.plot` with a figure that only this package has: from `pyxtpanel` 0.0.5 the eight figures that `pyxtpanel` used to draw are deprecated aliases there.
 - CI (plan B.1.6): the `minimum` job pins `pyxtpanel==0.0.4` (it installed the latest one), and the job `pyxtpanel-branch` runs the tests against the `main` branch of `pyxtpanel` without blocking a release.
 
 ## [0.0.1] - 2026-12-06

@@ -1,6 +1,6 @@
 # Contributing
 
-The design is in [ARCHITECTURE.md](ARCHITECTURE.md), the work plan in [PLAN.md](PLAN.md), the list of figures in [CATALOGUE.md](CATALOGUE.md), and the background of the project in [CONTEXTE.md](CONTEXTE.md).
+The figures and what each one answers are listed in [docs/guide.md](docs/guide.md); the options and the themes in [docs/documentation.md](docs/documentation.md).
 
 ## Set up
 
@@ -28,14 +28,11 @@ ruff check . && ruff format .
 mypy
 lint-imports
 pytest
-python -m tools.avancement --write   # after ticking an item of PLAN.md
 ```
-
-A tick in `PLAN.md` needs evidence: a test that passes, or a result that can be read (as in `pyxtpanel`).
 
 ## Adding a figure (one file, no existing file modified)
 
-The figure is first a line of [CATALOGUE.md](CATALOGUE.md) and an item of the plan, then:
+A figure is a function of the panel with its computation, its drawing, its tests and a gallery example; the generator writes all of them:
 
 ```bash
 python -m tools.nouveau graphique NAME --famille F [--niveau axes|figure]

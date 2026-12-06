@@ -10,9 +10,8 @@ xv.lines(panel, "growth", highlight=["C03", "C17"])
 
 A sample of the units, two of them named, and the mean by year: one line.
 
-> **Status: 0.0.1 in preparation, not on PyPI yet.** It will be published once, with every figure
-> of the catalogue. The core and the figures written so far are tested; see [PLAN.md](PLAN.md) and
-> [CATALOGUE.md](CATALOGUE.md).
+> **Status: 0.0.1, the first release, on PyPI.** It has the 86 figures of the catalogue, tested; the API may
+> change before 1.0. Which question, which figure: [docs/guide.md](docs/guide.md).
 
 `pyxtviz` is the visualisation companion of [`pyxtpanel`](https://github.com/Kahindo048/pyxtpanel), the
 foundation for panel-data management and tests. It aims at **50 to 100 useful graphics** for panel data
@@ -68,11 +67,7 @@ pip install -e .           # also installs pyxtpanel, numpy, pandas, scipy and m
 
 * [docs/documentation.md](docs/documentation.md): options, themes, saving, one chapter per family.
 * [docs/guide.md](docs/guide.md): which question, which figure.
-* [PLAN.md](PLAN.md): the work plan (blocks A to L) and its progress table.
-* [CATALOGUE.md](CATALOGUE.md): the 86 planned figures, with the question each one answers.
-* [ARCHITECTURE.md](ARCHITECTURE.md): how the package is built.
 * [CONTRIBUTING.md](CONTRIBUTING.md): how to add a figure (`python -m tools.nouveau`).
-* [CONTEXTE.md](CONTEXTE.md): why the package exists and how the project is run.
 
 ## Licence
 
