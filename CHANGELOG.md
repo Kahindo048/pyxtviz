@@ -4,6 +4,8 @@ All notable changes are recorded here. The project follows [Semantic Versioning]
 
 ## [Unreleased]
 
+## [0.0.1] - 2026-12-06
+
 ### Changed
 - Requires `pyxtpanel>=0.0.4`: 0.0.3 brings the extension contract (`pyxtpanel.extend`, without which nothing imports), 0.0.4 a `level_shifts` fast enough for the guard on a million rows (0.4 s instead of about 35 s on 100 000 units).
 - `rank_stability` (a little more height in a large font), `group_comparison` (the title of the right panel) and `attrition` (the label of the side panel) keep their text inside the picture with the `slides` theme (16 pt, DejaVu Sans); the text of the last two is wrapped to the width of its axes.
