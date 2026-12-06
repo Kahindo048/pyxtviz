@@ -16,7 +16,7 @@ each new figure adds its inspiration here when it has one.
 
 ## 2. Ideas and inspirations
 
-The catalogue ([CATALOGUE.md](CATALOGUE.md)) names, for some figures, a tool that does something close
+The catalogue of figures names, for some figures, a tool that does something close
 (seaborn's `pairplot`, Stata's `xtline`, R's `panelView` and `ggridges`, the matrix of `missingno`…).
 They are inspirations for what a figure should answer, **not code reused**: no source code of these
 tools is copied or translated. Statements about what those tools do are to be verified before they

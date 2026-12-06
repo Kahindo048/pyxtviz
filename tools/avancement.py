@@ -11,7 +11,10 @@ import sys
 from pathlib import Path
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
-P = Path(__file__).resolve().parents[1] / "PLAN.md"
+P = Path(__file__).resolve().parents[1] / "interne" / "PLAN.md"
+if not P.exists():  # the plan is an internal document, kept out of the repository
+    print("interne/PLAN.md est absent (document interne, non publié) : rien à vérifier")
+    sys.exit(0)
 txt = open(P, encoding="utf-8").read()
 body_start = txt.index("## A. ")
 head, body = txt[:body_start], txt[body_start:]

@@ -496,7 +496,7 @@ def reminders(name: str, family: str) -> list[str]:
     return [
         f"1. Écrire la question, le résumé et la docstring de `kinds/{family}/{name}.py` (cherchez TODO).",
         "2. Remplacer le calcul et le dessin de départ (moyenne par période) par ceux de la figure.",
-        f"3. Ajouter la ligne `{name}` à CATALOGUE.md et un point à PLAN.md.",
+        f"3. Ajouter la ligne `{name}` à interne/CATALOGUE.md et un point à interne/PLAN.md (documents internes, non publiés).",
         "4. Compléter les deux tests générés (calcul comparé à un résultat indépendant, structure).",
         "5. Redessiner la galerie : python -m tools.galerie",
         "6. python -m tools.avancement --write, puis la liste de contrôles de CLAUDE.md.",

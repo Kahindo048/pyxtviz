@@ -27,7 +27,7 @@ env:
 
 jobs:
   quality:
-    name: Quality (ruff, mypy, import-linter, plan)
+    name: Quality (ruff, mypy, import-linter)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -46,8 +46,6 @@ jobs:
         run: mypy
       - name: import-linter (layers)
         run: lint-imports
-      - name: the progress table of PLAN.md is current and its references are valid
-        run: python -m tools.avancement --check
 
   test:
     name: Tests (${{ matrix.os }}, Python ${{ matrix.python }}, ${{ matrix.deps }})
