@@ -1,9 +1,9 @@
 """``acf_by_unit``, interactive: the figure drawn with plotly, with hover and zoom.
 
 The plotly version of :func:`pyxtviz.acf_by_unit`: the computation is the same
-(``pyxtviz.data.acf_by_unit``).  The arguments are the same, with ``width`` and ``height``
-in pixels instead of ``figsize`` and no ``ax``.  What the screen adds: the values under
-the pointer, and zoom.
+(``pyxtviz.data.acf_by_unit``).  The arguments are the same, with ``width`` and
+``height`` in pixels instead of ``figsize`` and no ``ax``.  What the screen adds: the values
+under the pointer, and zoom.
 """
 
 from __future__ import annotations

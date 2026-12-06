@@ -479,6 +479,8 @@ class Scene:
         width = self._size[0] or round(theme.width * PIXELS_PER_INCH)
         height = self._size[1] or round(theme.panel_height * PIXELS_PER_INCH)
         text = self._title if self._title is not None else self.default_title
+        if text:
+            text = text.replace(chr(10), "<br>")  # plotly breaks lines with <br>
         if text and self._title is None and self.lang == "fr":
             text = comma_in(text)  # the figure's own title; a title given by the user is theirs
         fig.update_layout(
@@ -510,6 +512,12 @@ class Scene:
         fig.update_yaxes(**axis)
         if self._legend is not None:
             fig.update_layout(showlegend=self._legend)
+
+
+def ink_on(colour: str) -> str:
+    """Return white or near black, whichever is readable on the colour ``#rrggbb``."""
+    red, green, blue = (int(colour.lstrip("#")[i : i + 2], 16) / 255 for i in (0, 2, 4))
+    return "#ffffff" if 0.299 * red + 0.587 * green + 0.114 * blue < 0.6 else "#111111"
 
 
 def _plain(x: Any) -> list[Any]:
