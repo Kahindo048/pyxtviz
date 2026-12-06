@@ -21,10 +21,9 @@ from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from typing import TYPE_CHECKING, Any, Literal
 
-from pyxtpanel import get_options
-from pyxtpanel.extend import Lang, message, register_messages
+from pyxtpanel.extend import Lang, register_messages
 
-from pyxtviz._errors import VizError
+from pyxtviz.style._check import check_style_options, error
 from pyxtviz.style._theme import Theme, rc_params
 from pyxtviz.style.context import resolve_theme
 from pyxtviz.style.labels import comma_in, decimal_comma, wrap_to_axes
@@ -56,18 +55,6 @@ register_messages(
             "en": "ax must be a matplotlib Axes, got {got!r}.",
             "fr": "ax doit être un Axes de matplotlib, reçu {got!r}.",
         },
-        "viz.option.lang": {
-            "en": "lang must be 'en', 'fr' or None, got {given!r}.",
-            "fr": "lang doit valoir 'en', 'fr' ou None, reçu {given!r}.",
-        },
-        "viz.option.title": {
-            "en": "title must be None, a text or '' (no title), got {title!r}.",
-            "fr": "title doit valoir None, un texte ou '' (aucun titre), reçu {title!r}.",
-        },
-        "viz.option.legend": {
-            "en": "legend must be None, True or False, got {legend!r}.",
-            "fr": "legend doit valoir None, True ou False, reçu {legend!r}.",
-        },
         "viz.option.figsize": {
             "en": "figsize must be a (width, height) pair of positive numbers, got {figsize!r}.",
             "fr": "figsize doit être un couple (largeur, hauteur) de nombres positifs, reçu "
@@ -77,8 +64,7 @@ register_messages(
 )
 
 
-def _error(key: str, lang: Lang | None, /, **fields: object) -> VizError:
-    return VizError(message(key, lang, **fields), key=key)
+_error = error
 
 
 class Canvas:
@@ -247,13 +233,7 @@ def open_canvas(
     ImportError
         If matplotlib is not installed.
     """
-    if lang is not None and lang not in ("en", "fr"):
-        raise _error("viz.option.lang", None, given=lang)
-    language: Lang = lang if lang is not None else get_options().lang
-    if title is not None and not isinstance(title, str):
-        raise _error("viz.option.title", language, title=title)
-    if legend is not None and not isinstance(legend, bool):
-        raise _error("viz.option.legend", language, legend=legend)
+    language = check_style_options(lang, title, legend)
     if ax is not None and level == "figure":
         raise _error("viz.canvas.ax_on_figure", language, kind=kind)
     if ax is not None and figsize is not None:

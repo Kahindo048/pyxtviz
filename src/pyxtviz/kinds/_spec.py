@@ -84,6 +84,7 @@ RESERVED_NAMES: Final = frozenset(
         "api",
         "data",
         "draw",
+        "interactive",
         "kind_info",
         "kinds",
         "list_kinds",

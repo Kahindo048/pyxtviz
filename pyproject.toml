@@ -35,6 +35,8 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
+# The interactive engine (pyxtviz.interactive): pip install "pyxtviz[interactive]"
+interactive = ["plotly>=5.15"]
 dev = [
     "pytest>=8.0",
     "pytest-cov>=5.0",
@@ -46,6 +48,7 @@ dev = [
     "pre-commit>=3.7",
     "build>=1.2",
     "twine>=5.0",
+    "plotly>=5.15",
 ]
 
 [project.entry-points."pyxtpanel.plot_kinds"]
@@ -102,7 +105,7 @@ warn_redundant_casts = true
 
 # scipy and matplotlib ship incomplete type information
 [[tool.mypy.overrides]]
-module = ["scipy.*", "matplotlib.*", "mpl_toolkits.*"]
+module = ["scipy.*", "matplotlib.*", "mpl_toolkits.*", "plotly.*"]
 ignore_missing_imports = true
 disallow_untyped_calls = false
 
@@ -150,6 +153,7 @@ name = "Layers: imports only go downwards"
 type = "layers"
 layers = [
     "pyxtviz.plugin | pyxtviz.api",
+    "pyxtviz.interactive",
     "pyxtviz.kinds",
     "pyxtviz.draw",
     "pyxtviz.data | pyxtviz.style",
@@ -168,3 +172,25 @@ source_modules = [
     "pyxtviz.data",
 ]
 forbidden_modules = ["matplotlib"]
+
+[[tool.importlinter.contracts]]
+name = "plotly only in the interactive engine"
+type = "forbidden"
+source_modules = [
+    "pyxtviz.api",
+    "pyxtviz.data",
+    "pyxtviz.draw",
+    "pyxtviz.kinds",
+    "pyxtviz.plugin",
+    "pyxtviz.style",
+    "pyxtviz._errors",
+    "pyxtviz._version",
+]
+forbidden_modules = ["plotly"]
+
+[[tool.importlinter.contracts]]
+name = "The interactive engine draws with plotly, never with matplotlib"
+type = "forbidden"
+source_modules = ["pyxtviz.interactive"]
+forbidden_modules = ["matplotlib"]
+allow_indirect_imports = true

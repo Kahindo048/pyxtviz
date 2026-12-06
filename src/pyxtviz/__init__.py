@@ -12,6 +12,7 @@ A figure is one call on a declared panel::
     xv.list_kinds(family="dynamics")  # the names of the figures
     xv.kind_info("spaghetti")  # what a figure declares
     xv.set_theme("slides")  # the look of the figures from now on (see xv.list_themes())
+    xv.interactive.lines(panel, "gdp")  # the same figure with plotly (pyxtviz[interactive])
 
 ``import pyxtviz`` stays light: neither matplotlib nor pandas is imported until a figure is
 drawn.  The functions are loaded when first used (PEP 562), and so is each figure: the figures are
@@ -60,6 +61,8 @@ def __getattr__(name: str) -> Any:
     """Load a function of the core, or a figure, the first time it is used."""
     if name in _CORE:
         value = getattr(importlib.import_module(_CORE[name]), name)
+    elif name == "interactive":  # the engine with plotly, a namespace of its own
+        value = importlib.import_module("pyxtviz.interactive")
     elif not name.startswith("_") and _kinds().family_of(name) is not None:
         value = _kinds().load_kind(name)
     else:
@@ -73,4 +76,4 @@ def _kinds() -> Any:
 
 
 def __dir__() -> list[str]:
-    return sorted({*globals(), *_CORE, *_kinds().kind_names()})
+    return sorted({*globals(), *_CORE, "interactive", *_kinds().kind_names()})
