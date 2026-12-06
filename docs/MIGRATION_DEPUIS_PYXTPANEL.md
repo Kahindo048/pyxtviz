@@ -54,13 +54,28 @@ Relevé des imports de `src/pyxtpanel/plot/` (base du point B.1.1) :
 
 Le contrat d'extension (bloc B) doit rendre publics au moins : le calendrier (valeurs, dates, libellés des périodes), l'index des unités (libellés, code de l'unité de chaque ligne, rang de la période), le lecteur de colonnes (`term_columns`), les alias de types, l'enregistrement des messages et le registre. Voir [CONTRAT_PYXTPANEL.md](CONTRAT_PYXTPANEL.md).
 
+## 2 bis. État de la reprise (18/11/2026)
+
+Les 8 figures sont reprises dans `pyxtviz` (points D.1.2 à D.1.4 du plan). Ce qui a changé par rapport à l'inventaire ci-dessus, pour le jour où `pyxtpanel` renverra vers `pyxtviz` (B.1.5) :
+
+| Figure | Niveau dans `pyxtviz` | Retour | Argument renommé |
+|---|---|---|---|
+| `lines` | figure (à cause de `panels=True`) | `Figure` | `n_units` devient `sample` (l'ancien nom reste accepté) |
+| `distribution`, `scatter`, `attrition`, `balance_cost` | figure | `Figure` | |
+| `participation`, `states`, `transition` | axes | **`Axes`** (acceptent `ax=`) | |
+
+* `panel.plot(...)` de `pyxtpanel` renvoyait toujours une `Figure` : l'alias de compatibilité (B.1.5) devra renvoyer `ax.figure` pour les trois figures à un seul panneau.
+* Les erreurs sont des `VizError`, filles de `SpecificationError` : un `except SpecificationError` existant les attrape, et les codes Stata (134, 198) sont conservés.
+* Les accès privés du tableau de la section 2 sont remplacés : `index` et `axis` par `panel.arrays(...)` et `panel.calendar`, `sorted_columns` et `term_columns` par `panel.arrays` et `panel.term_arrays`, `unit_means` recalculé dans `data/relations/scatter.py` (comparé à pandas dans les tests).
+* Le texte de chaque figure est dans le domaine `viz.label.` du catalogue de messages (et non plus `plot.`), en français et en anglais.
+
 ## 3. Plan de migration (blocs B et D)
 
 1. **Contrat d'extension dans `pyxtpanel`** (B.1.1 à B.1.3) : API publique, points d'entrée.
 2. **Reprise du code** (D.1.2) : copier `_spec.py` (devient `kinds/_spec.py` avec `VizSpec`), `_data.py` (sépare le calcul : `data/…`), `style.py` (devient `style/` : thèmes, palettes, labels, context ; `draw/` pour les primitives `direct_label`, `integer_ticks`, `concise_dates`), puis les 8 `kinds/*.py` (une fonction de calcul dans `data/<famille>/` et une de dessin dans `kinds/<famille>/` pour chacun). **Noms, arguments et rendus inchangés.**
 3. **Reprise des tests** (D.1.3) : `tests/plot/*` deviennent `tests/structure/*` et `tests/unit/*` ; les comparaisons aux tables de `pyxtpanel` restent.
 4. **Galerie** (D.1.4) : `tools/galerie.py` repris tel quel, puis étendu à chaque famille.
-5. **Publication de `pyxtviz` 0.1.0** (D.2.1).
+5. **Publication de `pyxtviz` 0.0.1** (D.2.1).
 6. **Côté `pyxtpanel`** (B.1.4, B.1.5) : l'extra `plot` installe `pyxtviz` ; `pyxtpanel/plot/kinds/*` deviennent des alias dépréciés qui renvoient vers `pyxtviz` ; le contrat import-linter « Matplotlib only in plot » est conservé tant que `plot/` existe, puis retiré avec lui ; la partie 6 de la documentation de `pyxtpanel` renvoie à la documentation de `pyxtviz`.
 
 ## 4. Ce qu'il ne faut pas casser

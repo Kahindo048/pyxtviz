@@ -1,6 +1,6 @@
 # Contrat entre `pyxtviz` et `pyxtpanel`
 
-Ce document définit ce que `pyxtviz` attend de `pyxtpanel` (bloc B du plan). **Les sections 2 et 3 sont le résultat de l'audit B.1.1** (fait le 18/11/2026 par lecture du code de `pyxtpanel` 0.0.1, branche `dev/0.0.2` ; **rien n'a été exécuté ni modifié dans `pyxtpanel`**). La forme de B.1.2 a été **validée par l'utilisateur le 18/11/2026** (section 3.2) ; les sections 4 à 6 (point d'entrée, versions) restent des propositions, à valider avant B.1.3. Tout le travail de ce bloc se fait **dans le dépôt `pyxtpanel`**, sur une branche `dev/0.0.2`, jamais directement sur `main`.
+Ce document définit ce que `pyxtviz` attend de `pyxtpanel` (bloc B du plan). **Les sections 2 et 3 sont le résultat de l'audit B.1.1** (fait le 18/11/2026 par lecture du code de `pyxtpanel` 0.0.1, branche `dev/0.0.3` ; **rien n'a été exécuté ni modifié dans `pyxtpanel`**). La forme de B.1.2 a été **validée par l'utilisateur le 18/11/2026** (section 3.2) ; les sections 4 à 6 (point d'entrée, versions) restent des propositions, à valider avant B.1.3. Tout le travail de ce bloc se fait **dans le dépôt `pyxtpanel`**, sur une branche `dev/0.0.3`, jamais directement sur `main`.
 
 ## 1. Principe
 
@@ -51,7 +51,7 @@ Tout le reste (index, offsets, étiquettes, rangs, colonnes triées) est **déj�
 | `pyxtpanel._i18n.register`, `.message` (+ `all_keys`, `has_language`, `fields_of` pour les méta-tests de bilinguisme) | 9 modules | **privé** | **À RENDRE PUBLIC** |
 | `pyxtpanel._registry.Registry` | 1 (`_spec.py`) | **privé** | **À RENDRE PUBLIC** |
 | `pyxtpanel._types` : `Lang`, `FloatArray`, `IntArray` | 9 modules | **privé** | **À RENDRE PUBLIC** (types seulement) |
-| `pyxtpanel._signature.reason`, `.accepted` (messages d'erreur d'un appel mal formé ; **non commité**, ajouté dans `dev/0.0.2` avec le correctif du `TypeError` brut de `plot("states")`) | 1 | **privé, nouveau** | **À RENDRE PUBLIC** (le dispatcher de `pyxtviz` en a besoin, voir C.2.1) ou recopier ; à trancher en B.1.2 |
+| `pyxtpanel._signature.reason`, `.accepted` (messages d'erreur d'un appel mal formé ; ajouté dans la 0.0.2 (commitée, publiée par tag) avec le correctif du `TypeError` brut de `plot("states")`) | 1 | **privé, nouveau** | **À RENDRE PUBLIC** (le dispatcher de `pyxtviz` en a besoin, voir C.2.1) ou recopier ; à trancher en B.1.2 |
 | `pyxtpanel._config.get_options` | 1 | privé, **mais public sous un autre chemin** (`pyxtpanel.get_options`, dans la photographie) | utiliser `pyxtpanel.get_options()` : aucun ajout |
 | `pyxtpanel._errors.SpecificationError` (et les autres) | 4 | privé, **mais public** (`pyxtpanel.SpecificationError`…) | utiliser le chemin public : aucun ajout |
 | `pyxtpanel.panel.base.PanelBase` (annotations de type, 10 modules) | 10 | interne | annoter avec `pyxtpanel.PanelData` ou `PanelLike`. **`PanelLike` est trop étroit** (pas de calendrier) : l'élargir (2.4, besoin n° 1) |
@@ -88,7 +88,7 @@ Surface de `pyxtpanel.extend` : `EXTEND_VERSION = 1`, `Registry`, les cinq fonct
 
 **Preuves exigées avant de cocher B.1.2** : chaque réexport est le même objet que l'interne ; `calendar` donne les mêmes résultats que `axis` sur un panel entier, daté et `Period` avec trous ; `term_arrays(["x"]).values` égale `arrays(["x"]).values`, et `term_arrays(["x", "L.x", "D.x"])` égale `operate` réordonné par `source_row` ; `import pyxtpanel.extend` n'importe pas matplotlib ; la suite de `pyxtpanel`, la photographie et import-linter restent verts.
 
-**Prérequis (état au 18/11/2026)** : le dépôt `pyxtpanel` (branche `dev/0.0.2`) contient des modifications non commitées qui ne sont pas de cette session (une vingtaine de fichiers au premier relevé, plus de 80 ensuite, dont `panel/base.py`, `api/functions.py`, `time/axis.py`, `pyproject.toml`) ; B.1.2 ne commence que quand elles sont commitées ou écartées par l'utilisateur, pour ne pas mélanger deux chantiers dans les mêmes fichiers.
+**Réalisation (18/11/2026)** : faite sur la branche `dev/0.0.3` de `pyxtpanel`, créée à partir de `main` après la publication de la 0.0.2 (qui a servi de base). La forme est celle ci-dessus, avec ces précisions : `Calendar` vit dans `pyxtpanel/time/calendar.py` et `panel.calendar` est une propriété de `PanelBase` ; `term_arrays` est une méthode de `PanelData` (et non de `PanelBase`, car `ops` est au-dessus de `panel` dans les couches d'import-linter) ; `ExtendedPanelLike` est défini sans hériter de `PanelLike`, pour que `import pyxtpanel.extend` n'importe pas l'API entière. L'utilisateur a validé `panel.calendar` à la place de `panel.layout` (« layout = calendar »).
 
 Ce qui **ne** change **pas** : `panel.arrays`, `PanelArrays`, `CONTRACT_VERSION`, les fonctions de description et de test, les erreurs, `get_options`/`set_options`. Les propositions du premier jet de ce document qui sont **abandonnées** par l'audit : un objet `panel.layout` (déjà couvert par `panel.arrays`), et `panel.unit_labels` « à confirmer » (confirmé : public).
 
@@ -96,40 +96,38 @@ Ce qui **ne** change **pas** : `panel.arrays`, `PanelArrays`, `CONTRACT_VERSION`
 
 ## 4. Découverte des figures : le point d'entrée
 
-*(Proposition, à valider avant B.1.3.)*
+*(Forme validée par l'utilisateur le 18/11/2026 et réalisée dans `pyxtpanel` `dev/0.0.3`, B.1.3.)*
 
-`PanelData.plot(kind, **options)` et `pyxtpanel.plot.plot(panel, kind, **options)` doivent trouver les graphiques de `pyxtviz` sans que `pyxtpanel` l'importe.
-
-**Mécanisme proposé** : groupe de points d'entrée Python `pyxtpanel.plot_kinds`.
+`PanelData.plot(kind, **options)` et `pyxtpanel.plot.plot(panel, kind, **options)` trouvent les graphiques de `pyxtviz` sans que `pyxtpanel` l'importe : groupe de points d'entrée Python `pyxtpanel.plot_kinds`, dont la cible est un objet à `names()` et `get(name)` (le registre brut de `pyxtviz` ne conviendrait pas, voir `docs/CONCEPTION_NOYAU.md` : il ne listerait que les types déjà importés ; `pyxtviz` expose donc un adaptateur).
 
 ```toml
-# pyproject.toml de pyxtviz
+# pyproject.toml de pyxtviz (point C.1.3)
 [project.entry-points."pyxtpanel.plot_kinds"]
 pyxtviz = "pyxtviz.plugin:KINDS"
 ```
 
-```python
-# pyxtpanel/plot/_spec.py (idée)
-def plot(panel, kind, **options):
-    for entry in importlib.metadata.entry_points(group="pyxtpanel.plot_kinds"):
-        registry = entry.load()  # objet registre : names(), get(name)
-        if kind in registry.names():
-            return registry.get(kind)(panel, **options)
-    raise SpecificationError("... install pyxtviz: pip install pyxtviz")  # message bilingue
-```
+Les cinq règles retenues, implémentées dans `pyxtpanel/plot/_plugins.py` :
 
-À décider en B.1.3 : registre (un objet à `names()` et `get()`) ou simple fonction `draw(panel, kind, **options)` ; comportement si deux paquets déclarent le même nom ; mise en cache de la découverte (le chargement des points d'entrée coûte quelques millisecondes, et `import pyxtpanel` doit rester léger).
+1. **Paresseux** : rien n'est cherché tant que le type demandé n'est pas un type propre à `pyxtpanel` ; `import pyxtpanel` et les 8 figures actuelles ne paient rien.
+2. **Les types propres de `pyxtpanel` gagnent** si un plugin déclare le même nom.
+3. **Entre plugins**, le point d'entrée dont le *nom* vient en premier (ordre alphabétique) gagne, sans avertissement (choix de réalisation, à rouvrir si deux paquets se disputent un nom).
+4. **Un plugin cassé** ne casse jamais les figures propres ; il lève une `PyxtpanelError` claire (clé `plot.plugin_broken`, dans la langue de l'appel) seulement si le type demandé n'a été trouvé nulle part ailleurs.
+5. **Test sans vrai paquet** : faux points d'entrée injectés (14 tests dans `tests/plot/test_plugins.py`).
+
+À savoir pour `pyxtviz` : (a) l'appel est vérifié contre la signature de la fonction du plugin, comme pour les types propres (clé `plot.bad_call`) ; (b) la fonction reçoit `panel` en premier, puis les options ; (c) un type inconnu est une `SpecificationError` qui liste les types propres et ceux des plugins, et nomme `pyxtviz` si aucun paquet ne fournit de types (clés `plot.unknown_kind` et `plot.unknown_kind_install`, qui remplacent `registry.unknown` pour cette erreur) ; (d) la découverte est mise en cache pour la durée du processus.
+
+**Vérifié** : par des stubs, et par une vraie découverte `importlib.metadata` avec un faux paquet (un dossier `.dist-info` temporaire, rien d'installé). **Côté `pyxtviz` (C.1.3, 18/11/2026)** : `pyxtviz.plugin.KINDS` est cet objet ; sa fonction `get` rend une fonction `f(panel, **options)` sans contrainte de signature (règle (a) ci-dessus), qui passe par la figure décorée. Vérifié avec le vrai `pyxtpanel` `dev/0.0.3` et la vraie installation de `pyxtviz` : le message d'un appel mal formé est le même par `panel.plot`, `pyxtviz.plot` et `pyxtviz.<figure>`. **Pas encore vérifié** : avec une vraie figure (aucune n'existe).
 
 ## 5. Versions
 
-* `pyxtviz` déclare `pyxtpanel>=X`, **X = la première version qui contient le contrat** (la 0.0.2 ou la suivante). Tant que cette version n'est pas publiée, `pyxtviz` ne peut pas être publié avec ses figures (point D.2.1 `après` B.1.4).
-* Le squelette actuel déclare `pyxtpanel>=0.0.1` parce qu'il ne lit rien encore ; ce minimum monte avec le premier module qui utilise le contrat.
+* `pyxtviz` déclare `pyxtpanel>=X`, **X = la première version qui contient le contrat** (la 0.0.3, la 0.0.2 ne le contient pas). Tant que cette version n'est pas publiée, `pyxtviz` ne peut pas être publié avec ses figures (point D.2.1 `après` B.1.4).
+* `pyproject.toml` déclare `pyxtpanel>=0.0.4` depuis le 04/12/2026 : la 0.0.3 apporte le contrat, la 0.0.4 un `level_shifts` assez rapide pour la garde du million de lignes (0,4 s au lieu d'environ 35 s sur 100 000 unités).
 * La CI de `pyxtviz` teste `pyxtpanel` en version **minimale**, **dernière** et **branche en cours** (point B.1.6) ; un job de `pyxtpanel` installe `pyxtviz` et dessine un graphique.
 
 ## 6. Ordre de travail
 
 1. **B.1.1** : l'audit. **Fait** (sections 2 et 3).
-2. **B.1.2** : implémenter dans `pyxtpanel` (branche `dev/0.0.2`) les 7 éléments du bilan 3.1 selon la forme validée en 3.2 : module `pyxtpanel.extend`, `panel.calendar`, `panel.term_arrays`, tests, photographie de l'API étendue, documentation (partie 8 de sa documentation, « Authors of estimation packages », complétée pour les auteurs de paquets compagnons). **Forme validée le 18/11/2026 ; le code attend que l'arbre de travail de `pyxtpanel` soit propre** (voir « Prérequis » en 3.2).
-3. **B.1.3** : points d'entrée.
+2. **B.1.2** : **fait le 18/11/2026** dans `pyxtpanel` (branche `dev/0.0.3`) : `pyxtpanel.extend`, `panel.calendar`, `panel.term_arrays`, photographie de l'API étendue, tests (`tests/contract/test_extension_contract.py`), documentation (partie 8.4 de sa documentation), CHANGELOG. Suite complète de `pyxtpanel` : 4449 réussis, 12 ignorés. **Non commité, non publié.**
+3. **B.1.3** : **fait le 18/11/2026** : point d'entrée `pyxtpanel.plot_kinds` (section 4).
 4. En parallèle, bloc C de `pyxtviz` contre la branche de `pyxtpanel` (`pip install -e ../pyxt/pyxtpanel`).
-5. **B.1.4 à B.2.1** : après la publication de `pyxtviz` 0.1.0, l'extra `plot` de `pyxtpanel`, les alias de compatibilité, la publication de `pyxtpanel`.
+5. **B.1.4 à B.2.1** : après la publication de `pyxtviz` 0.0.1, l'extra `plot` de `pyxtpanel`, les alias de compatibilité, la publication de `pyxtpanel`.

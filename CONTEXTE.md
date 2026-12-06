@@ -17,15 +17,15 @@ L'utilisateur a hésité entre (a) un paquet à part et (b) agrandir le module `
 **Décidé par l'utilisateur**
 * Paquet séparé, nommé **`pyxtviz`** (libre sur PyPI le 18/11/2026) ; dossier `C:\Users\Fred-derick\Desktop\pyxtviz`.
 * **Tout le code sur une branche** (`dev/x.y.z`), puis pull request et fusion ; jamais directement sur `main`.
-* **Ne rien commiter** : l'assistant écrit et vérifie les fichiers, l'utilisateur commite et pousse (règle constante depuis le début des travaux sur `pyxtpanel`).
+* **Commiter à chaque étape, ne jamais pousser** : l'assistant commite chaque étape vérifiée sur la branche de travail ; l'utilisateur pousse vers GitHub (règle changée le 19/11/2026).
 * Les **migrations des paquets d'estimation** (`pyxtdpthresh`, `pyxtabond2`, `pyxthreg` vers la fondation) sont le **tout dernier point** à aborder, après la visualisation.
-* Le plan de la version 0.0.2 de `pyxtpanel` sera fait à part (le contrat d'extension du bloc B en fera partie).
+* La 0.0.2 de `pyxtpanel` (finition) est close le 18/11/2026 et ne contient pas le contrat d'extension : celui-ci (bloc B) se fait dans une 0.0.3, branche `dev/0.0.3` de `pyxtpanel`.
 
 **Proposé par l'assistant, pas encore validé** (marqué « proposé » dans ARCHITECTURE.md et le plan)
 * matplotlib d'abord ; moteur interactif (plotly) à décider plus tard (point A.2.3).
 * Retour des fonctions : `Axes` ou `Figure` directement (deux niveaux comme seaborn), pas d'objet maison (point C.2.2).
 * Calcul et dessin séparés : chaque graphique a une fonction de calcul pure `pyxtviz.data.<nom>` (testée) et une de dessin.
-* Catalogue de 86 types en 7 familles et 3 vagues ([CATALOGUE.md](CATALOGUE.md)) ; versions 0.1.0 (noyau + 8 migrés), 0.2.0, 0.3.0, 0.4.0.
+* Catalogue de 86 types en 7 familles et 3 vagues ([CATALOGUE.md](CATALOGUE.md)) ; une seule publication, la 0.0.1, avec les 86 types (décision du 19/11/2026).
 * Pas de dépendance à seaborn.
 
 **Questions ouvertes** : section 12 d'ARCHITECTURE.md (retour, plotly, seaborn, forme du point d'entrée, collisions de noms, polices).
@@ -49,7 +49,7 @@ L'utilisateur a hésité entre (a) un paquet à part et (b) agrandir le module `
 
 1. **Répondre en français**, clairement, sans jargon inutile ; l'utilisateur lit en français et colle souvent des captures et des journaux.
 2. **Proposer avant de coder** : toute structure ou conception nouvelle est d'abord proposée (avantages, inconvénients, recommandation) et validée. Ne pas créer de fichiers de code d'architecture sans accord.
-3. **Ne rien commiter, ne rien pousser.** Dire quels fichiers ont changé et laisser l'utilisateur commiter.
+3. **Commiter à chaque étape vérifiée, ne rien pousser.** L'utilisateur pousse.
 4. **Ne jamais affirmer sans preuve** : cocher un point du plan seulement avec une preuve (un test qui passe, un résultat lisible) ; dire honnêtement ce qui est écrit mais jamais exécuté (par exemple la CI avant son premier passage).
 5. **Données privées** : l'adresse e-mail et les détails personnels de l'utilisateur ne vont dans aucune requête vers un service extérieur, ni dans les fichiers du dépôt.
 6. **Annoncer avant d'installer** une commande ou un outil qui modifie l'environnement de l'utilisateur ; préférer un environnement jetable.
@@ -83,9 +83,9 @@ Voir `CHANGELOG.md` ; résultat des commandes de la section 6 : ruff, mypy stric
 ## 9. Prochaines étapes recommandées
 
 1. **Utilisateur** : créer le dépôt GitHub `Kahindo048/pyxtviz` et pousser (le premier passage de la CI dira si le squelette est bon) ; relire et valider ARCHITECTURE.md (A.2.2) ; répondre aux décisions ouvertes (section 12 de l'architecture).
-2. **Bloc B dans `pyxtpanel`** (branche `dev/0.0.2`) : B.1.1 (audit de ce que les figures lisent de la fondation), puis B.1.2 (API publique d'extension) et B.1.3 (points d'entrée). C'est le prérequis de tout le reste.
+2. **Bloc B dans `pyxtpanel`** (branche `dev/0.0.3`) : B.1.1 (audit de ce que les figures lisent de la fondation), puis B.1.2 (API publique d'extension) et B.1.3 (points d'entrée). C'est le prérequis de tout le reste.
 3. **Bloc C** (noyau de `pyxtviz`) : registre, options communes, thèmes, séparation calcul et dessin.
-4. **Bloc D** : migration des 8 figures, puis publication de la 0.1.0.
+4. **Bloc D** : migration des 8 figures, puis publication de la 0.0.1.
 5. **Blocs E à K** : les 78 nouveaux graphiques, par vagues, chacun avec sa fonction de calcul testée, son test de structure et sa galerie.
 6. **Tout à la fin** : les migrations des paquets d'estimation vers la fondation (hors de ce projet).
 

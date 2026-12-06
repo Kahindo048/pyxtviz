@@ -2,7 +2,7 @@
 
 Points du plan **C.1.1** (registre) et **C.2.1** (options communes), avec ce qui en découle pour C.1.2, C.1.3, C.2.3, C.2.4 et C.5.1.
 
-**Statut : VALIDÉ par l'utilisateur le 18/11/2026** (« je garde tes recommandations » : les neuf décisions de la section 6 sont retenues telles que recommandées) ; proposé le même jour. Les amendements correspondants sont appliqués à ARCHITECTURE.md. **Aucun fichier de code n'a été écrit** : C.1.1 attend B.1.2. Les blocs de code ci-dessous sont des **esquisses** pour fixer les noms et les signatures, pas du code livré ni exécuté.
+**Statut : VALIDÉ par l'utilisateur le 18/11/2026** (« je garde tes recommandations » : les neuf décisions de la section 6 sont retenues telles que recommandées) ; proposé le même jour. Les amendements correspondants sont appliqués à ARCHITECTURE.md. **Aucun fichier de code n'a été écrit** : C.1.1 attendait B.1.2, faite le 18/11/2026 sur `dev/0.0.3` de `pyxtpanel`. Les blocs de code ci-dessous sont des **esquisses** pour fixer les noms et les signatures, pas du code livré ni exécuté.
 
 **Dépendance** : C.1.1 a besoin de `pyxtpanel.extend` (B.1.2, forme validée, code pas commencé). Cette conception suppose ce module tel que décrit dans [CONTRAT_PYXTPANEL.md](CONTRAT_PYXTPANEL.md), section 3.2.
 
@@ -231,3 +231,57 @@ Règles (chacune produit une `VizError` bilingue qui dit quoi faire) :
 * **Dépend de B.1.2** : les formes de `panel.term_arrays` et `panel.calendar` sont celles de la section 3.2 du contrat ; si elles changent, les résolveurs suivent.
 * **Non couvert ici** : le contenu de `Theme` et des palettes (C.3.1, C.3.2), l'échantillonnage des grands panels (C.2.5), le générateur (C.4.3) et les primitives de dessin (C.4.2).
 * **Amendements à ARCHITECTURE.md** si cette conception est validée : section 5.3 (quatre résolveurs au lieu d'une fonction unique), section 6 et arborescence (`data/_common.py` porte `resolve_variables`, `select_units`, `resolve_time` ; `style/` porte `open_canvas`), section 4 (adaptateur du point d'entrée).
+
+## 8. Réalisation de C.1.1 (18/11/2026) : écarts avec les esquisses et ce qui reste
+
+Écrit dans `kinds/_spec.py`, `kinds/_options.py` et `_errors.py`. Les esquisses des sections 2 et 3 ont servi de base ; ce que le code a précisé ou changé :
+
+* **Règles des options** (`check_options`) : le groupe `style` est **toujours** déclaré ; au niveau `axes`, `ax` est obligatoire et `figsize` est permis (créée seulement si `ax` est absent) ; au niveau `figure`, `figsize` est obligatoire et `ax` interdit. `units` s'écrit en entier (`units`, `sample`, `seed`, `highlight`), `time` aussi, `style` exige `lang`, `theme`, `palette`, `title`, `legend` ; `variables` exige au moins l'un de `variable`, `variables`, `x`, `y`. Toute option commune est en mot-clé seul, sauf `variable`, `variables`, `x`, `y`. Les esquisses ne tranchaient pas ces points.
+* **`level` et `figsize`** : l'esquisse de `spaghetti` (section 2.2) n'avait pas `figsize` ; la règle ci-dessus l'accepte sans l'exiger au niveau `axes`.
+* **Alias** : renommés avant la liaison ; un alias donné **avec** son nouveau nom est une erreur (`viz.alias_conflict`). La signature visible (aide, autocomplétion) ne montre que les noms actuels.
+* **Erreurs de déclaration** : une erreur de programmation (nom, dossier, niveau, options) est une `ValueError` anglaise levée à l'import, pas une `VizError`.
+* **À régler en C.1.3 (découvert à l'écriture)** : `pyxtpanel.plot` lie lui-même l'appel à la signature de la fonction que `get()` lui rend, *avant* d'appeler la figure. Si l'adaptateur rend la fonction décorée, un alias (`n_units`) serait refusé par `pyxtpanel`, et l'erreur d'un appel mal formé serait celle de `pyxtpanel` (`plot.bad_call`) et non `viz.bad_call`. Solution prévue : l'adaptateur rend une fonction `f(panel, **options)` sans contrainte de signature, qui passe par la fonction décorée ; le message est alors celui de `pyxtviz` par les trois chemins. **Pas encore écrit ni essayé.**
+* **Mesures** (une fausse figure, Windows, Python de l'environnement du projet) : surcoût de la vérification d'appel **11 µs** par appel (0,23 µs sans elle) ; **1,9 ms** pour lister 7 dossiers et 72 fichiers (le listage n'est pas mis en cache) ; 12,9 ms pour le premier `load_kind`, import du module compris. Ce sont des mesures d'une seule machine, pas des seuils.
+* **Reste pour clore le chantier** : la fonction de calcul `pyxtviz.data.<nom>` de chaque figure (méta-test « chaque graphique a sa fonction de calcul ») dépend de C.4.1 ; le contrôle « mêmes noms et mêmes défauts que le vocabulaire » est déjà fait à l'import et rejoué par `tests/contract/test_kinds_contract.py`.
+
+## 9. Réalisation de C.1.2 (18/11/2026) : ce que le code a précisé
+
+* **`list_kinds(family=None, *, detail=False, lang=None)`** : sans `detail`, les noms (listage de dossiers, rien d'importé) ; avec `detail=True`, un `DataFrame` indexé par nom (famille, niveau, vague, question dans la langue demandée, résumé, commande Stata), qui importe les figures listées (pas matplotlib). Le type de retour du détail n'était pas fixé par la conception : c'est un choix de réalisation.
+* **Panel refusé tôt** : le décorateur vérifie que le premier argument est un panel déclaré (`isinstance(panel, ExtendedPanelLike)`), erreur `viz.not_a_panel` bilingue. La vérification de la signature passe avant, donc un appel mal formé est signalé en premier. Coût mesuré : **environ 20 µs** par appel pour le test de protocole (0,1 µs pour un `isinstance(panel, PanelData)`), en plus des 11 µs de la liaison à la signature ; négligeable devant un dessin, mais mesuré sur une seule machine.
+* **`xv.data`** n'est pas encore dans `__all__` ni dans l'espace de noms : le paquet `pyxtviz.data` n'existe pas (C.4.1). Il sera ajouté avec lui.
+* **`__getattr__`** ne cherche une figure que pour un nom qui ne commence pas par un tiret bas (les outils sondent `__wrapped__`, `__path__`... sans que cela liste les dossiers), puis met la fonction en cache comme attribut.
+* **Reste** : le chemin `panel.plot(...)` de `pyxtpanel` et l'adaptateur du point d'entrée (C.1.3), avec la vérification que le message est le même par les trois chemins.
+
+## 10. Réalisation de C.1.3 (18/11/2026)
+
+* Le point laissé ouvert en section 8 est réglé et **essayé** : `plugin.KINDS.get(name)` rend `run(panel, **options)`, sans `__wrapped__`, donc `pyxtpanel` n'a rien à lier et laisse la figure juger l'appel. Par `panel.plot`, un ancien nom (`n_units`) est accepté et l'erreur est `viz.bad_call`, identique mot pour mot à celle d'`xv.plot` et d'`xv.spaghetti` (testé en trois langues d'appel).
+* Le test d'intégration écrit un dossier `.dist-info` temporaire pour annoncer de fausses figures à `pyxtpanel` ; la découverte (`importlib.metadata`) et l'appel sont ceux de `pyxtpanel`, pas des substituts. Un test lit aussi la vraie installation de `pyxtviz`, qui n'est ignoré que si elle date d'avant la déclaration du point d'entrée.
+* **Pas essayé** : une vraie figure. Les figures migrées (D.1.2) seront le premier cas réel.
+
+## 11. Réalisation de C.2.1 (18/11/2026) : écarts avec les esquisses, et ce qui reste (`by`)
+
+Écrit dans `data/_common.py` (`resolve_variables`, `select_units`, `resolve_time`), `style/canvas.py` (`open_canvas`) et `data/_results.py` (base `Result`). Chaque résolveur prend `lang=` pour la langue de ses erreurs.
+
+**Écarts avec les sections 3.2 à 3.5**
+
+* **Variable absente ou non numérique** : pas de clés `viz.option.variable_missing` ni `variable_type`. `panel.term_arrays` lève déjà une `DataError` de `pyxtpanel` qui nomme la variable et propose des noms proches, en deux langues ; la refaire ici aurait été une copie. Les clés propres à `pyxtviz` sont `viz.option.required`, `no_variable`, `variable_arg`, `variable_empty`, `variable_constant` et `term_expands`.
+* **Un terme qui se développe** (`"L(1/3).x"` donne trois colonnes) n'est pas une variable unique : erreur `viz.option.term_expands`. Les noms des rôles sont les noms **canoniques** (`"L1.x"` devient `"L.x"`).
+* **Unités** : une liste d'unités **et** une taille d'échantillon ensemble sont refusées (`viz.option.units_and_sample`), alors que la conception ne disait rien ; une étiquette inconnue (dans `units` ou `highlight`) est une erreur qui la nomme ; les unités de `highlight` sont toujours dessinées, donc le nombre d'unités peut dépasser `sample` de leur nombre ; au-delà de 3, les suivantes sont en gris avec un `VizWarning`. Le tirage est identique à `sample_units` de `pyxtpanel` pour une entrée valide (test de comparaison sur trois graines) et un test fige la forme `default_rng(seed).choice(...)`.
+* **Temps** : `time` est `None`, un **tuple** `(début, fin)` (bornes incluses, `None` pour ouvert), ou une **liste** de périodes ; un tuple d'une autre longueur est refusé (pas de confusion entre « couple » et « liste »). Les chaînes (`"2005"`, `"2005Q2"`, `"2005-03"`) sont acceptées sur un calendrier de dates ou de périodes (lues comme des périodes, début de période) ; sur des entiers ou des entiers Stata, seuls des entiers. Une fenêtre sans observation dit où vont les données. Une valeur hors grille (`delta` > 1) reste l'erreur de `pyxtpanel`.
+* **Toile** : `open_canvas` crée un `Figure` sans passer par pyplot (comme `pyxtpanel`), vérifie `ax`, `figsize`, `lang`, `title`, `legend`, et pose le titre (`None` = celui que propose la figure, `""` = aucun) et la légende à la sortie du bloc, **sauf si une exception l'a interrompu**. `theme` et `palette` non nuls sont refusés (`viz.option.style_unavailable`) : ils attendent C.3 ; la virgule décimale française attend C.3.3 ; la taille par défaut (6,27 × 3,2 pouces) est celle de `pyxtpanel` en attendant les thèmes.
+* **Découvert en testant** : un champ de message nommé `lang` entre en collision avec l'argument `lang` de `message(...)` (`TypeError: multiple values`). Le champ s'appelle `given`, et un méta-test interdit un champ `lang` dans tout message `viz.*`.
+
+**L'option `by`** (variable de groupe, dernière du groupe `variables`) a demandé une décision :
+
+Une variable de groupe est le plus souvent **non numérique** (région, secteur). Or la seule lecture publique de `pyxtpanel` qui trie (`arrays`, `term_arrays`) ne rend que des `float64` ; `panel.frame` est un champ documenté de `PanelBase` mais hors de `ExtendedPanelLike` et de la photographie de l'API ; `panel.to_frame(order="sorted")` est public mais copie tout le cadre à chaque appel.
+
+| Option | Pour | Contre |
+|---|---|---|
+| **A. `PanelData.sorted_column(name)`** : nouvelle méthode publique de `pyxtpanel` qui rend la colonne dans l'ordre trié, de tout type, sans copier les autres (recommandé) | Même esprit que `term_arrays`, protégée par la photographie, coût proportionnel à une colonne | Une nouvelle version de `pyxtpanel` (0.0.3, pas encore publiée) |
+| B. `panel.to_frame(order="sorted")[by]` | Aucun changement dans `pyxtpanel` | Copie tout le cadre pour lire une colonne ; coût non mesuré sur de grands panels |
+| C. `panel.frame[by]` | Aucun changement, pas de copie | S'appuie sur un champ documenté mais non protégé : un renommage ne serait pas détecté |
+
+Recommandation : **A**. **Validée par l'utilisateur le 18/11/2026 et réalisée** : `PanelData.sorted_column(name)` est dans `pyxtpanel` `dev/0.0.3` (dans `ExtendedPanelLike` et dans la photographie de l'API) et `resolve_by` (`data/_common.py`) s'en sert : groupes triés, `-1` pour une valeur manquante, un code par unité quand la colonne y est constante, erreur `viz.option.by_varies` (qui nomme l'unité et deux valeurs) quand la figure l'exige, repli sur l'ordre d'apparition pour des valeurs non ordonnables.
+
+**Le choix automatique des variables** (C.2.4) a demandé la même sorte de décision : `ExtendedPanelLike` ne donnait pas la liste des colonnes. Trois options ont été proposées : **A.** `PanelData.numeric_names` dans le contrat d'extension (recommandée), B. `panel.variation()` (calcule tout, n'est pas dans le protocole), C. `panel.frame` (hors API publique). **A validée par l'utilisateur le 18/11/2026 et réalisée** : `numeric_names` est dans `pyxtpanel` `dev/0.0.3` (propriété, dans le protocole et dans la photographie de l'API, lue sur les types des colonnes seulement ; `variation` utilise la même liste). Côté pyxtviz, `resolve_variables(..., auto=...)` choisit les premières variables qui varient dans le temps, plafond `AUTO_VARIABLES` = 6 (**proposé par moi, non validé**), avec un avertissement s'il y en a d'autres.
+

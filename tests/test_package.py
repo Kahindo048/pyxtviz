@@ -10,7 +10,17 @@ import pyxtviz
 
 def test_the_package_has_a_version() -> None:
     assert pyxtviz.__version__ == "0.0.1"
-    assert pyxtviz.__all__ == ["__version__"]
+    assert pyxtviz.__all__ == [
+        "__version__",
+        "kind_info",
+        "list_kinds",
+        "list_palettes",
+        "list_themes",
+        "plot",
+        "save_figure",
+        "set_theme",
+        "theme",
+    ]
 
 
 def test_import_is_light() -> None:

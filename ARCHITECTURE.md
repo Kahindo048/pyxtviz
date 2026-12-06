@@ -81,7 +81,9 @@ pyxtviz/                            racine du dépôt Git
 │   │   ├── bands.py                bandes d'incertitude, quantiles
 │   │   ├── time_axis.py            axe de temps (dates et entiers), graduations lisibles
 │   │   ├── heat.py                 cartes de chaleur, ré-échantillonnage des grandes grilles
-│   │   └── annotate.py             notes (« 12 unités sur 565, graine 0 »), flèches, repères
+│   │   ├── groups.py               couleurs par groupe (option by), au plus 8 colorés, le reste en gris
+│   │   ├── points.py               taille, opacité et rastérisation d'un nuage selon son nombre de points ; `draw_cloud` : collection, puis une seule ligne de marqueurs au-delà de 200 000 points
+│   │   └── annotate.py             notes (« 12 unités sur 565, graine 0 »), flèches, repères, légende sous l'axe (`legend_below`) ; les titres et notes longs passent à la ligne à la largeur de leur graphique (`style.labels.wrap_to_axes`, méthode privée de matplotlib)
 │   │
 │   │   ── COUCHE 5 : les graphiques (frères indépendants) ───────────────────────────────
 │   ├── kinds/
@@ -106,7 +108,9 @@ pyxtviz/                            racine du dépôt Git
 └── examples/                       scripts exécutables, testés
 ```
 
-Seules les couches 0, 1 et le squelette existent à ce jour (18/11/2026).
+À ce jour (18/11/2026) existent : le squelette, `_errors.py` (couche 0), `style/` (couche 2 : thèmes, palettes, simulation du daltonisme, étiquettes, toile, export), `data/_common.py`, `data/_summaries.py` (quantiles et intervalles par période, grilles réduites), `data/_correlations.py`, `data/_events.py` (événement de chaque unité et temps relatif, partagés par les figures de la famille `events`), `data/_unit_pairs.py` (corrélations entre unités et statistique CD, partagées par les figures de dépendance) et `data/_results.py` (couche 3), `draw/` (couche 4 : `time_axis`, `labels`, `facets`, `annotate`, `bands`, `heat`, `groups`, `points`), `kinds/_spec.py` et `kinds/_options.py` (couche 5) et **les 8 figures migrées** de `pyxtpanel` (`lines`, `transition` en `dynamics` ; `distribution` ; `scatter` en `relations` ; `attrition`, `balance_cost`, `participation`, `states` en `structure`), chacune avec son calcul `pyxtviz.data.<nom>`.
+
+Deux précisions apprises à l'usage : le dossier de calcul de la famille `distribution` s'appelle `data/distributions/` (un paquet `data.distribution` masquerait la fonction `data.distribution`) ; une figure qui montre le résultat d'une analyse de `pyxtpanel` (`attrition`, `balance_cost`, `transition`) appelle cette méthode publique de `PanelData` et refuse un panel qui n'en est pas un, le protocole d'extension ne la promettant pas.
 
 ## 3. Couches et règles de dépendance
 
@@ -266,7 +270,7 @@ Backend `Agg` partout (aucune fenêtre, aucun écran requis) : `tests/conftest.p
 ## 11. Versions et compatibilité
 
 * Versionnage sémantique ; 0.x peut changer d'API ; photographie de l'API publique testée (`tests/contract/api_snapshot.json`) comme dans `pyxtpanel`.
-* Versions visées : 0.1.0 = noyau + 8 figures migrées ; 0.2.0, 0.3.0, 0.4.0 = vagues 1, 2, 3 ; 1.0 sur décision de l'utilisateur.
+* Version visée : une seule publication, la 0.0.1, avec le noyau et les 86 figures (décision du 19/11/2026) ; 1.0 sur décision de l'utilisateur. La 0.1.0 est réservée à une version stable, après plusieurs publications sur PyPI et des retours d'utilisateurs (décision de l'utilisateur, 18/11/2026).
 * Dépréciation douce : un nom ou une option change d'abord par un alias avec avertissement, retiré une version mineure plus tard.
 * Les paquets d'estimation peuvent appeler `pyxtviz` en **dépendance facultative**.
 
@@ -277,7 +281,7 @@ Backend `Agg` partout (aucune fenêtre, aucun écran requis) : `tests/conftest.p
 | 1 | Valeur de retour : `Axes` ou `Figure` directement, ou un petit objet qui les enveloppe (avec `.data`, `.save()`) ? | Les objets matplotlib directement (contrôle total, aucune magie) ; les données par `pyxtviz.data` | C.2.2 |
 | 2 | Moteur interactif (plotly) : quand, et comment ? | Après la 0.3 ; la séparation calcul et dessin le permet sans rien casser | A.2.3 |
 | 3 | Interopérabilité avec seaborn | Aucune dépendance ; les `Axes` renvoyés permettent de mélanger | C.2.2 |
-| 4 | Forme exacte du point d'entrée (objet registre ou fonction `draw`) | Objet à `names()` et `get()` (côté `pyxtviz` : un adaptateur paresseux, voir section 4) ; forme finale à figer avec `pyxtpanel` | B.1.3 |
+| 4 | Forme exacte du point d'entrée (objet registre ou fonction `draw`) | Objet à `names()` et `get()` (côté `pyxtviz` : un adaptateur paresseux, voir section 4) ; forme figée et réalisée dans `pyxtpanel` `dev/0.0.3` le 18/11/2026 (`docs/CONTRAT_PYXTPANEL.md`, section 4) | B.1.3 (fait) |
 | 5 | Noms de premier niveau qui entrent en collision (`distribution`, `lines`…) avec des noms de `pyxtpanel` | Espace de noms `pyxtviz.` ; pas de `from pyxtviz import *` | C.1.2 |
 | 6 | Licence des polices (Latin Modern) livrées ou non | Comme `pyxtpanel` : polices cherchées sur la machine, repli sur la police par défaut | C.3.1 |
 
