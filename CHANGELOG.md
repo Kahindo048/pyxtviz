@@ -4,6 +4,9 @@ All notable changes are recorded here. The project follows [Semantic Versioning]
 
 ## [Unreleased]
 
+### Changed
+- CI (plan B.1.6): the `minimum` job pins `pyxtpanel==0.0.4` (it installed the latest one), and the job `pyxtpanel-branch` runs the tests against the `main` branch of `pyxtpanel` without blocking a release.
+
 ## [0.0.1] - 2026-12-06
 
 ### Changed
