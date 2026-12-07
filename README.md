@@ -50,6 +50,10 @@ xv.data.attrition(panel).to_frame()  # the numbers behind a figure
 * **Light and checked**: figures are computed by tested functions (`pyxtviz.data`), compared with
   `pyxtpanel`, pandas and hand-computed panels; nothing is left in matplotlib's global settings.
 
+* **Interactive versions** (plotly, extra `pyxtviz[interactive]`): every figure also exists as
+  `xv.interactive.<figure>(...)`, with the same arguments, for zoom, hover and a web page you can save:
+  [docs/interactive.md](docs/interactive.md).
+
 All the figures, with the code that draws them: [docs/gallery/figures.md](docs/gallery/figures.md).
 Which question, which figure: [docs/guide.md](docs/guide.md). The documentation, with examples that
 are run by the tests: [docs/documentation.md](docs/documentation.md).
@@ -61,12 +65,14 @@ Not published yet. From a clone of the repository, in an environment with Python
 
 ```text
 pip install -e .           # also installs pyxtpanel, numpy, pandas, scipy and matplotlib
+pip install -e ".[interactive]"   # the same, plus plotly for xv.interactive
 ```
 
 ## Learn more
 
 * [docs/documentation.md](docs/documentation.md): options, themes, saving, one chapter per family.
 * [docs/guide.md](docs/guide.md): which question, which figure.
+* [docs/interactive.md](docs/interactive.md): the interactive (plotly) figures.
 * [CONTRIBUTING.md](CONTRIBUTING.md): how to add a figure (`python -m tools.nouveau`).
 
 ## Licence

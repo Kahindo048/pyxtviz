@@ -57,6 +57,29 @@ def test_the_script_runs_from_the_command_line(tmp_path: Path) -> None:
     assert (tmp_path / "lines.png").is_file() and "wrote" in run.stdout
 
 
+def test_the_interactive_example_writes_one_web_page_per_figure(tmp_path: Path) -> None:
+    pytest.importorskip("plotly")
+    written = load("03_interactive").main(tmp_path)
+    assert sorted(p.name for p in written) == [
+        "distribution_fr_dark.html",
+        "heatmap.html",
+        "lines.html",
+        "scatter.html",
+        "states.html",
+    ]
+    assert all("plotly" in p.read_text(encoding="utf-8")[:200_000].lower() for p in written)
+
+
+def test_the_interactive_example_says_so_when_plotly_is_missing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    module = load("03_interactive")
+    monkeypatch.setitem(sys.modules, "plotly", None)  # an import of plotly now fails
+    assert module.main(tmp_path) == []
+    assert "pyxtviz[interactive]" in capsys.readouterr().out
+    assert not any(tmp_path.iterdir())
+
+
 def test_the_hansen_example_draws_three_figures_when_the_data_are_found(tmp_path: Path) -> None:
     module = load("02_hansen_investment")
     if module.find_data() is None:

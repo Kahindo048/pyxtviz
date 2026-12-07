@@ -190,6 +190,10 @@ inches); the proportions of the figure are kept, except for a slide, whose heigh
 Because a figure is a matplotlib object, everything else works as usual: `fig.savefig(...)`,
 `fig.axes[0].set_xlim(...)`, `ax.annotate(...)`, `fig.set_size_inches(...)`.
 
+For a figure to zoom into and to save as a web page, every figure also has an interactive version
+drawn with plotly (`xv.interactive.<figure>(...)`, extra `pyxtviz[interactive]`): see
+[interactive.md](interactive.md).
+
 ## 4. The numbers behind a figure
 
 Every figure is drawn from a **computation** that has no matplotlib in it, found by the name of the
