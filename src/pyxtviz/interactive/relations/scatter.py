@@ -8,7 +8,6 @@ with WebGL so that it stays fast.
 
 from __future__ import annotations
 
-from math import sqrt
 from typing import TYPE_CHECKING, Any, Literal
 
 import numpy as np
@@ -16,16 +15,12 @@ from pyxtpanel.extend import ExtendedPanelLike, Lang
 
 from pyxtviz.data.relations.scatter import check_part
 from pyxtviz.data.relations.scatter import scatter as compute
-from pyxtviz.draw.points import point_style
-from pyxtviz.interactive._canvas import PIXELS_PER_INCH, open_scene
+from pyxtviz.interactive._canvas import open_scene
 from pyxtviz.interactive._spec import register_interactive
 from pyxtviz.style.labels import label
 
 if TYPE_CHECKING:
     import plotly.graph_objects as go
-
-#: From this many points a cloud is drawn with WebGL (``Scattergl``), which stays fast.
-WEBGL_FROM = 20_000
 
 
 @register_interactive("scatter")
@@ -105,22 +100,12 @@ def scatter(
         for index, one in enumerate(parts, start=1):
             points = data.between if one == "between" else data.within
             colour = scene.colors[0] if one == "between" else scene.colors[1 % len(scene.colors)]
-            style = point_style(points.x.size)
-            kind = fig.add_scattergl if points.x.size >= WEBGL_FROM else fig.add_scatter
-            kind(
-                x=points.x,
-                y=points.y,
-                mode="markers",
+            scene.cloud(
+                points.x,
+                points.y,
+                colour,
+                f"{data.x_name} = %{{x:.4g}}<br>{data.y_name} = %{{y:.4g}}<extra></extra>",
                 name=one,
-                marker={
-                    "color": colour,
-                    "size": round(sqrt(style.size) * PIXELS_PER_INCH / 72, 1),
-                    "opacity": style.alpha,
-                    "line": {"width": 0.6, "color": scene.theme.background},
-                },
-                hovertemplate=f"{data.x_name} = %{{x:.4g}}<br>{data.y_name} = %{{y:.4g}}"
-                "<extra></extra>",
-                showlegend=False,
                 row=1,
                 col=index,
             )

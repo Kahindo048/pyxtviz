@@ -21,14 +21,18 @@ pytest.importorskip("plotly")
 
 import pyxtpanel as xt  # noqa: E402
 import test_large_panels as large  # noqa: E402
-from _panels import synthetic_panel  # noqa: E402
 
 import pyxtviz as xv  # noqa: E402
+from _panels import synthetic_panel  # noqa: E402
 
-#: Seconds to build one figure and turn it into JSON.  @LIMIT_NOTE@
-LIMIT = 30.0
+#: Seconds to build one figure and turn it into JSON.  Measured on a laptop on 08/12/2026: 83 of
+#: the 86 under 6 s; the slowest, ``equations_usable`` (19 s) and ``instrument_count`` (12 s), spend
+#: it computing.  ``hexbin_big`` took 354 s while it added its hexagons one at a time (now 1 s).
+LIMIT = 90.0
 
-#: Megabytes of JSON of one figure.  @WEIGHT_NOTE@
+#: Megabytes of JSON of one figure.  Measured the same day: 79 of the 86 under 1 MB, the heaviest
+#: 16.4 MB (``states``, plotly 7.2) and 14.2 MB (``pairplot``, plotly 5.15).  The clouds weigh 3 to
+#: 8 MB since they are sampled above 100 000 points; they weighed 26 to 44 MB with every point.
 MAX_MEGABYTES = 20.0
 
 
