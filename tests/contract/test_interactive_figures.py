@@ -72,6 +72,17 @@ def test_the_figure_has_the_arguments_of_the_matplotlib_one(figure: str) -> None
 
 
 @pytest.mark.parametrize("figure", FIGURES)
+def test_no_interactive_figure_keeps_the_placeholders_of_the_generator(figure: str) -> None:
+    """``tools.nouveau`` marks what is to be written with TODO: none may reach a figure."""
+    function = load_interactive(figure)
+    module = inspect.getmodule(function)
+    assert module is not None
+    assert "TODO" not in (module.__doc__ or ""), f"{figure}: the docstring of the module"
+    assert "TODO" not in (inspect.getdoc(function) or ""), f"{figure}: the docstring"
+    assert "TODO" not in Path(inspect.getfile(function)).read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("figure", FIGURES)
 def test_the_figure_is_documented_and_says_it_returns_a_plotly_figure(figure: str) -> None:
     doc = inspect.getdoc(load_interactive(figure)) or ""
     assert "Parameters\n----------" in doc and "plotly.graph_objects.Figure" in doc

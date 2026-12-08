@@ -14,10 +14,30 @@ from tools import nouveau
 SRC = Path(__file__).resolve().parents[2] / "src"
 
 
-def test_the_plan_lists_four_files_and_the_new_family_folders_and_writes_nothing(
+def test_the_plan_lists_the_files_and_the_new_family_folders_and_writes_nothing(
     tmp_path: Path,
 ) -> None:
     made = nouveau.plan("probe_mean", "events", "axes", tmp_path)
+    names = sorted(p.relative_to(tmp_path).as_posix() for p in made.files)
+    assert names == [
+        "src/pyxtviz/data/events/__init__.py",
+        "src/pyxtviz/data/events/probe_mean.py",
+        "src/pyxtviz/interactive/events/__init__.py",
+        "src/pyxtviz/interactive/events/probe_mean.py",
+        "src/pyxtviz/kinds/events/__init__.py",
+        "src/pyxtviz/kinds/events/probe_mean.py",
+        "tests/structure/test_figure_probe_mean.py",
+        "tests/structure/test_interactive_probe_mean.py",
+        "tests/unit/test_data_probe_mean.py",
+    ]
+    assert len(made.created_folders) == 3
+    assert not any(tmp_path.iterdir())  # a plan is not a write
+
+
+def test_without_the_interactive_version_four_files_and_two_folders_are_planned(
+    tmp_path: Path,
+) -> None:
+    made = nouveau.plan("probe_mean", "events", "axes", tmp_path, interactive=False)
     names = sorted(p.relative_to(tmp_path).as_posix() for p in made.files)
     assert names == [
         "src/pyxtviz/data/events/__init__.py",
@@ -28,7 +48,7 @@ def test_the_plan_lists_four_files_and_the_new_family_folders_and_writes_nothing
         "tests/unit/test_data_probe_mean.py",
     ]
     assert len(made.created_folders) == 2
-    assert not any(tmp_path.iterdir())  # a plan is not a write
+    assert any("interactive" in line for line in nouveau.reminders("probe_mean", "events", False))
 
 
 def test_the_data_folder_of_the_family_distribution_is_distributions(tmp_path: Path) -> None:
@@ -57,6 +77,9 @@ def test_every_placeholder_is_filled_and_the_files_are_valid_python(
     kind = made.files[tmp_path / "src/pyxtviz/kinds/events/probe_mean.py"]
     assert f'level="{level}"' in kind and "TODO" in kind  # the parts to write are marked
     assert ("ax: Axes | None = None" in kind) == (level == "axes")
+    twin = made.files[tmp_path / "src/pyxtviz/interactive/events/probe_mean.py"]
+    assert "TODO" in twin and "width: int | None = None" in twin
+    assert "    ax: " not in twin and "    figsize: " not in twin  # no argument of that name
 
 
 @pytest.mark.parametrize(
@@ -98,6 +121,12 @@ def test_the_command_line_writes_the_files_prints_the_reminders_and_refuses_a_ba
     out = capsys.readouterr().out
     assert code == 0 and "Reste à faire" in out and "python -m tools.galerie" in out
     assert (tmp_path / "src/pyxtviz/kinds/events/probe_mean.py").is_file()
+    assert (tmp_path / "src/pyxtviz/interactive/events/probe_mean.py").is_file()
+    without = ["graphique", "probe_two", "--famille", "events", "--sans-interactive"]
+    assert nouveau.main([*without, "--racine", str(tmp_path)]) == 0
+    assert (tmp_path / "src/pyxtviz/kinds/events/probe_two.py").is_file()
+    assert not (tmp_path / "src/pyxtviz/interactive/events/probe_two.py").exists()
+    capsys.readouterr()
     assert nouveau.main(["graphique", "Bad", "--famille", "events", "--racine", str(tmp_path)]) == 1
     assert "snake_case" in capsys.readouterr().err
 
@@ -125,6 +154,41 @@ def test_a_generated_figure_is_registered_and_runs_on_a_panel(tmp_path: Path) ->
         "ax = xv.probe_axes(panel, 'x'); assert type(ax).__name__ == 'Axes';"
         "fig = xv.probe_fig(panel, 'x'); assert type(fig).__name__ == 'Figure';"
         "assert list(xv.data.probe_axes(panel, 'x').to_frame().columns) == ['position', 'x'];"
+        "print('ok')"
+    )
+    run = subprocess.run(
+        [sys.executable, "-c", code, str(tmp_path / "src")],
+        capture_output=True,
+        text=True,
+        cwd=tmp_path,
+    )
+    assert run.returncode == 0, run.stderr
+    assert run.stdout.strip() == "ok"
+
+
+def test_a_generated_figure_has_its_interactive_twin_and_runs(tmp_path: Path) -> None:
+    """In a copy of the package: the figure and its plotly version are registered and draw."""
+    pytest.importorskip("plotly")
+    shutil.copytree(
+        SRC / "pyxtviz", tmp_path / "src" / "pyxtviz", ignore=shutil.ignore_patterns("__pycache__")
+    )
+    for name, family, level in (
+        ("probe_axes", "events", "axes"),
+        ("probe_fig", "relations", "figure"),
+    ):
+        nouveau.write(nouveau.plan(name, family, level, tmp_path))
+    code = (
+        "import sys; sys.path.insert(0, sys.argv[1]);"
+        "import numpy as np, pandas as pd, pyxtpanel as xt, pyxtviz as xv;"
+        "assert xv.__file__.startswith(sys.argv[1]), xv.__file__;"
+        "frame = pd.DataFrame({'id': np.repeat(range(5), 6), 't': np.tile(range(6), 5),"
+        " 'x': np.random.default_rng(0).normal(size=30)});"
+        "panel = xt.xtset(frame, 'id', 't');"
+        "assert xv.interactive.list_kinds() == xv.list_kinds();"
+        "figs = [getattr(xv.interactive, n)(panel, 'x', width=600)"
+        " for n in ('probe_axes', 'probe_fig')];"
+        "assert all(type(f).__name__ == 'Figure' and len(f.data) == 1 for f in figs);"
+        "assert all(f.layout.width == 600 for f in figs);"
         "print('ok')"
     )
     run = subprocess.run(

@@ -35,11 +35,11 @@ pytest
 A figure is a function of the panel with its computation, its drawing, its tests and a gallery example; the generator writes all of them:
 
 ```bash
-python -m tools.nouveau graphique NAME --famille F [--niveau axes|figure]
+python -m tools.nouveau graphique NAME --famille F [--niveau axes|figure] [--sans-interactive]
 python -m tools.galerie            # draw the picture of the new figure
 ```
 
-The generator creates the module in `kinds/<family>/` (with its `VizSpec`, which also declares the gallery example), its computation function in `data/` and two tests (computation against an independent result, and what is drawn). It never changes or overwrites an existing file. What it writes already works (it draws the mean of a variable by period): replace the computation and the drawing, write the question and the summary (the generator marks them `TODO`, and a contract test refuses a figure that keeps one), and complete the tests. A figure is accepted when: its computation is tested against `pyxtpanel`, pandas or Stata where an equivalent exists; its drawing is checked by structure (elements drawn, labels, limits); it works with `ax=`, in French and in English, and on a large panel.
+The generator creates the module in `kinds/<family>/` (with its `VizSpec`, which also declares the gallery example), its computation function in `data/` and two tests (computation against an independent result, and what is drawn). It also writes the interactive (plotly) version in `interactive/<family>/` and its structure test (`--sans-interactive` leaves them out, but every figure must have an interactive version: `xv.interactive.list_kinds()` equals `xv.list_kinds()`, and a contract test fails otherwise). It never changes or overwrites an existing file. What it writes already works (it draws the mean of a variable by period): replace the computation and the drawing, write the question and the summary (the generator marks them `TODO`, and a contract test refuses a figure that keeps one, in either engine), and complete the tests. A figure is accepted when: its computation is tested against `pyxtpanel`, pandas or Stata where an equivalent exists; its drawing is checked by structure (elements drawn, labels, limits); it works with `ax=`, in French and in English, and on a large panel; its interactive version draws the same numbers as the computation (`tests/structure/test_interactive_<name>.py`).
 
 ## Rules in one screen
 

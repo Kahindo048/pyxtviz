@@ -1,8 +1,10 @@
-"""Create a new figure: its module, its computation and its two tests, changing no existing file.
+"""Create a new figure: its module, its computation and its tests, changing no existing file.
 
-    python -m tools.nouveau graphique NOM --famille FAMILLE [--niveau axes|figure] [--racine DIR]
+    python -m tools.nouveau graphique NOM --famille FAMILLE [--niveau axes|figure]
+                            [--sans-interactive] [--racine DIR]
 
-It writes four new files (and the ``__init__.py`` of a family folder that does not exist yet):
+It writes four new files, and two more for the interactive version (and the ``__init__.py`` of a
+family folder that does not exist yet):
 
 * ``src/pyxtviz/kinds/<famille>/<nom>.py``: the figure (``VizSpec`` with its gallery example, and
   the drawing function), already registered and working: it draws the mean of a variable by
@@ -10,7 +12,11 @@ It writes four new files (and the ``__init__.py`` of a family folder that does n
 * ``src/pyxtviz/data/<dossier>/<nom>.py``: its computation ``pyxtviz.data.<nom>`` (a frozen
   result with ``to_frame()``);
 * ``tests/unit/test_data_<nom>.py``: the computation against pandas;
-* ``tests/structure/test_figure_<nom>.py``: what is drawn.
+* ``tests/structure/test_figure_<nom>.py``: what is drawn;
+* ``src/pyxtviz/interactive/<famille>/<nom>.py`` and ``tests/structure/test_interactive_<nom>.py``:
+  its plotly version (the same arguments, ``width`` and ``height`` for ``figsize``) and what it
+  draws.  ``--sans-interactive`` leaves them out, but a figure without an interactive version
+  breaks the contract of the engine until it is written.
 
 The generated files pass ``ruff``, ``mypy`` and ``pytest`` as they are, so a new figure starts
 green.  What stays to do by hand (printed at the end): the question and the summary of the
@@ -337,6 +343,151 @@ def test_nothing_leaks_into_the_settings_of_matplotlib() -> None:
     assert dict(matplotlib.rcParams) == before
 '''
 
+INTERACTIVE_TEMPLATE = '''"""``@NAME@``, interactive: TODO the question this figure answers, in one sentence (plotly).
+
+The plotly version of :func:`pyxtviz.@NAME@`: the same computation (``pyxtviz.data.@NAME@``), the
+same arguments (``width`` and ``height`` in pixels instead of ``figsize``; there is no ``ax``).
+TODO say what the screen adds.  This starting point draws the mean of a variable by period: replace
+the drawing with the figure's own.
+"""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
+
+from pyxtpanel.extend import ExtendedPanelLike, Lang
+
+from pyxtviz.data.@FOLDER@.@NAME@ import @NAME@ as compute
+from pyxtviz.draw.time_axis import time_values
+from pyxtviz.interactive._canvas import HOVER, open_scene
+from pyxtviz.interactive._spec import register_interactive
+
+if TYPE_CHECKING:
+    import plotly.graph_objects as go
+
+
+@register_interactive("@NAME@")
+def @NAME@(
+    panel: ExtendedPanelLike,
+    variable: str | None = None,
+    *,
+    time: Any = None,
+    width: int | None = None,
+    height: int | None = None,
+    lang: Lang | None = None,
+    theme: Any = None,
+    palette: Any = None,
+    title: str | None = None,
+    legend: bool | None = None,
+) -> go.Figure:
+    """TODO: one line on what the figure draws.
+
+    Parameters
+    ----------
+    panel
+        The declared panel.
+    variable
+        Column or Stata-style term (``"D.x"``); when omitted, the first numeric variable that
+        changes over time.
+    time
+        Part of the calendar to use: ``(start, end)``, either end ``None``, or a list of periods.
+    width, height
+        Size in pixels (default: the size of the theme).
+    lang
+        ``"en"`` or ``"fr"`` (default: the global option).
+    theme
+        Name of a theme or a ``Theme`` (default: the current theme).
+    palette
+        Name of a palette, a list of colours or a ``Palette``.
+    title
+        ``None`` for no title, a text, or ``""``.
+    legend
+        ``None`` to leave the legend as drawn, ``True`` to add one, ``False`` to remove it.
+
+    Returns
+    -------
+    plotly.graph_objects.Figure
+        The figure; show it with ``fig.show()`` or save it with ``fig.write_html(path)``.
+    """
+    with open_scene(
+        width=width,
+        height=height,
+        lang=lang,
+        title=title,
+        legend=legend,
+        theme=theme,
+        palette=palette,
+    ) as scene:
+        data = compute(panel, variable, time=time, lang=scene.lang)
+        scene.fig.add_scatter(
+            x=time_values(panel.calendar, data.positions),
+            y=data.values,
+            mode="lines",
+            name=data.variable,
+            line={"color": scene.colors[0]},
+            hovertemplate=HOVER,
+        )
+        scene.fig.update_xaxes(title_text=panel.time_name)
+        scene.fig.update_yaxes(title_text=data.variable)
+        return scene.fig
+
+
+__all__ = ["@NAME@"]
+'''
+
+INTERACTIVE_TEST_TEMPLATE = '''"""The interactive figure ``@NAME@``: what is drawn, compared with the computation."""
+
+from __future__ import annotations
+
+import numpy as np
+import pytest
+
+pytest.importorskip("plotly")
+
+import pyxtviz as xv  # noqa: E402
+from _panels import unbalanced_panel  # noqa: E402
+from pyxtviz._errors import VizError  # noqa: E402
+from pyxtviz.style._theme import get_theme  # noqa: E402
+
+PANEL = unbalanced_panel()
+
+
+def test_the_figure_has_an_interactive_version_in_its_family() -> None:
+    assert "@NAME@" in xv.interactive.list_kinds("@FAMILY@")
+
+
+def test_what_is_drawn_is_what_is_computed() -> None:
+    fig = xv.interactive.@NAME@(PANEL, "x")
+    (trace,) = fig.data
+    np.testing.assert_allclose(
+        np.asarray(trace.y, dtype=float), xv.data.@NAME@(PANEL, "x").values
+    )
+    assert fig.layout.xaxis.title.text == "t" and fig.layout.yaxis.title.text == "x"
+
+
+def test_it_draws_the_same_numbers_as_the_matplotlib_figure() -> None:
+    fig = xv.interactive.@NAME@(PANEL, "x")
+    drawn = xv.@NAME@(PANEL, "x")@AXES_OF_RESULT@
+    (line,) = drawn.lines
+    np.testing.assert_allclose(np.asarray(fig.data[0].y, dtype=float), line.get_ydata())
+
+
+def test_the_theme_the_palette_the_title_and_the_size_are_applied() -> None:
+    fig = xv.interactive.@NAME@(
+        PANEL, "x", theme="dark", palette="okabe_ito", title="A title", width=700, height=400
+    )
+    assert fig.data[0].line.color == "#e69f00"
+    assert fig.layout.paper_bgcolor == get_theme("dark").background
+    assert fig.layout.title.text == "A title"
+    assert (fig.layout.width, fig.layout.height) == (700, 400)
+
+
+def test_the_french_version_runs_and_a_bad_call_is_refused() -> None:
+    assert xv.interactive.@NAME@(PANEL, "x", lang="fr").layout.separators == ", "
+    with pytest.raises(VizError, match="Arguments of the figure"):
+        xv.interactive.@NAME@(PANEL, "x", ax=None)
+'''
+
 
 # ---------------------------------------------------------------- the generator
 
@@ -378,7 +529,9 @@ def problems(name: str, family: str, level: str, root: Path) -> list[str]:
     return found
 
 
-def plan(name: str, family: str, level: str, root: Path = ROOT) -> Plan:
+def plan(
+    name: str, family: str, level: str, root: Path = ROOT, *, interactive: bool = True
+) -> Plan:
     """Return the files to write for a new figure (nothing is written).
 
     Parameters
@@ -391,6 +544,9 @@ def plan(name: str, family: str, level: str, root: Path = ROOT) -> Plan:
         ``"axes"`` or ``"figure"``.
     root
         Root of the project (default: this one).
+    interactive
+        Also write the interactive (plotly) version of the figure and its test (default).  A figure
+        without one fails the contract of the interactive engine until it is written by hand.
 
     Returns
     -------
@@ -460,6 +616,11 @@ def plan(name: str, family: str, level: str, root: Path = ROOT) -> Plan:
         root / "tests" / "unit" / f"test_data_{name}.py": fill(UNIT_TEST_TEMPLATE),
         root / "tests" / "structure" / f"test_figure_{name}.py": fill(STRUCTURE_TEST_TEMPLATE),
     }
+    if interactive:
+        files[src / "interactive" / family / f"{name}.py"] = fill(INTERACTIVE_TEMPLATE)
+        files[root / "tests" / "structure" / f"test_interactive_{name}.py"] = fill(
+            INTERACTIVE_TEST_TEMPLATE
+        )
     taken = [str(path) for path in files if path.exists()]
     if taken:
         raise ValueError("fichier déjà présent, rien n'est écrit : " + ", ".join(taken))
@@ -467,6 +628,10 @@ def plan(name: str, family: str, level: str, root: Path = ROOT) -> Plan:
         src / "kinds" / family: "",
         src / "data" / folder: '"""Computation of the figures of this family (no matplotlib)."""\n',
     }
+    if interactive:
+        folders[src / "interactive" / family] = (
+            f'"""Interactive figures of the family ``{family}``."""\n'
+        )
     created = tuple(path for path in folders if not (path / "__init__.py").exists())
     files.update({path / "__init__.py": folders[path] for path in created})
     return Plan(name, family, level, files, created)
@@ -491,16 +656,29 @@ def write(made: Plan) -> list[Path]:
     return list(made.files)
 
 
-def reminders(name: str, family: str) -> list[str]:
+def reminders(name: str, family: str, interactive: bool = True) -> list[str]:
     """Return what stays to do by hand after the generation."""
-    return [
+    lines = [
         f"1. Écrire la question, le résumé et la docstring de `kinds/{family}/{name}.py` (cherchez TODO).",
         "2. Remplacer le calcul et le dessin de départ (moyenne par période) par ceux de la figure.",
         f"3. Ajouter la ligne `{name}` à interne/CATALOGUE.md et un point à interne/PLAN.md (documents internes, non publiés).",
         "4. Compléter les deux tests générés (calcul comparé à un résultat indépendant, structure).",
-        "5. Redessiner la galerie : python -m tools.galerie",
-        "6. python -m tools.avancement --write, puis la liste de contrôles de CLAUDE.md.",
     ]
+    if interactive:
+        lines.append(
+            f"5. Écrire le dessin plotly de `interactive/{family}/{name}.py` (cherchez TODO) et "
+            f"compléter `tests/structure/test_interactive_{name}.py` : mêmes nombres que le calcul."
+        )
+    else:
+        lines.append(
+            "5. Écrire à la main la version interactive : sans elle `xv.interactive.list_kinds()` "
+            "n'égale plus `xv.list_kinds()` et le contrat du moteur échoue."
+        )
+    lines += [
+        "6. Redessiner la galerie : python -m tools.galerie",
+        "7. python -m tools.avancement --write, puis la liste de contrôles de CLAUDE.md.",
+    ]
+    return lines
 
 
 def main(argv: list[str]) -> int:
@@ -512,10 +690,17 @@ def main(argv: list[str]) -> int:
     one.add_argument("nom", help="nom de la figure, en snake_case")
     one.add_argument("--famille", required=True, help="dossier de kinds/ (structure, dynamics...)")
     one.add_argument("--niveau", default="axes", choices=("axes", "figure"))
+    one.add_argument(
+        "--sans-interactive",
+        action="store_true",
+        help="ne pas écrire la version interactive (plotly) ni son test",
+    )
     one.add_argument("--racine", type=Path, default=ROOT, help="racine du projet (tests)")
     args = parser.parse_args(argv)
     try:
-        made = plan(args.nom, args.famille, args.niveau, args.racine)
+        made = plan(
+            args.nom, args.famille, args.niveau, args.racine, interactive=not args.sans_interactive
+        )
     except ValueError as error:
         print(f"erreur : {error}", file=sys.stderr)
         return 1
@@ -523,7 +708,7 @@ def main(argv: list[str]) -> int:
         print("écrit", path)
     print()
     print("Reste à faire à la main :")
-    for line in reminders(args.nom, args.famille):
+    for line in reminders(args.nom, args.famille, not args.sans_interactive):
         print("  " + line)
     return 0
 
