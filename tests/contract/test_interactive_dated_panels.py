@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import datetime
 import inspect
+import re
 import warnings
 
 import numpy as np
@@ -59,6 +60,10 @@ def test_the_dates_of_an_interactive_figure_are_those_of_the_panel(figure: str) 
     with warnings.catch_warnings():
         warnings.simplefilter("error", DeprecationWarning)
         fig = getattr(xv.interactive, figure)(PANEL, *first.args, **kwargs)
+    # anywhere in what is sent to the browser (a label, a line, the range of an axis): a date
+    # written in nanoseconds is a number of 16 digits or more
+    nanoseconds = re.findall(r"[:\[,]\s*(\d{16,})(?=[,\]}])", fig.to_json())
+    assert not nanoseconds, f"{figure}: a date is written as the number {nanoseconds[0]}"
     for trace in fig.data:
         for axis in ("x", "base"):
             values = getattr(trace, axis, None)

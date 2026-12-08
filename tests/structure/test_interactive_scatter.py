@@ -10,7 +10,7 @@ pytest.importorskip("plotly")
 import pyxtviz as xv  # noqa: E402
 from _panels import synthetic_panel  # noqa: E402
 from pyxtviz._errors import VizError  # noqa: E402
-from pyxtviz.interactive.relations import scatter as module  # noqa: E402
+from pyxtviz.interactive import _canvas  # noqa: E402
 
 PANEL = synthetic_panel(30, 10, drop=0.1)
 
@@ -81,7 +81,7 @@ def test_a_large_cloud_is_drawn_with_webgl_and_a_small_one_is_not(
     assert {t.type for t in clouds(xv.interactive.scatter(PANEL, "income", "growth"))} == {
         "scatter"
     }
-    monkeypatch.setattr(module, "WEBGL_FROM", 10)
+    monkeypatch.setattr(_canvas, "WEBGL_FROM", 10)
     fig = xv.interactive.scatter(PANEL, "income", "growth", part="within")
     assert {t.type for t in clouds(fig)} == {"scattergl"}
 
@@ -96,3 +96,34 @@ def test_the_values_are_shown_when_the_pointer_is_over_a_point_in_the_language_a
     assert all("income" in t.hovertemplate and "growth" in t.hovertemplate for t in clouds(fig))
     french = xv.interactive.scatter(PANEL, "income", "growth", lang="fr")
     assert "Entre" in [a.text for a in french.layout.annotations][0]
+
+
+def test_a_very_large_cloud_is_a_sample_that_says_so_and_keeps_the_extent(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    data = xv.data.scatter(PANEL, "income", "growth")
+    limit = 50  # the between cloud has 30 points, the within cloud more than 200
+    monkeypatch.setattr(_canvas, "MAX_CLOUD_POINTS", limit)
+    fig = xv.interactive.scatter(PANEL, "income", "growth")
+    between, within = clouds(fig)
+    assert len(between.x) == data.between.x.size  # under the limit: every point
+    assert limit - 4 <= len(within.x) <= limit
+    pairs = set(zip(data.within.x.tolist(), data.within.y.tolist(), strict=True))
+    drawn = zip(np.asarray(within.x).tolist(), np.asarray(within.y).tolist(), strict=True)
+    assert set(drawn) <= pairs  # points of the data, x and y kept together
+    for values, computed in ((within.x, data.within.x), (within.y, data.within.y)):
+        assert np.min(values) == np.min(computed) and np.max(values) == np.max(computed)
+    notes = [a.text for a in fig.layout.annotations if "points drawn" in a.text]
+    assert notes == [f"{len(within.x)} of {data.within.x.size} points drawn (seed 0)"]
+    line, part = fits(fig)[1], data.within  # the line is still that of every point
+    x, y = np.asarray(line.x, dtype=float), np.asarray(line.y, dtype=float)
+    assert (y[1] - y[0]) / (x[1] - x[0]) == pytest.approx(part.slope)
+    again = clouds(xv.interactive.scatter(PANEL, "income", "growth"))[1]
+    np.testing.assert_array_equal(np.asarray(again.x), np.asarray(within.x))
+    french = xv.interactive.scatter(PANEL, "income", "growth", lang="fr")
+    assert any("points sur" in a.text for a in french.layout.annotations)
+
+
+def test_a_small_cloud_says_nothing_about_a_sample() -> None:
+    fig = xv.interactive.scatter(PANEL, "income", "growth")
+    assert not [a.text for a in fig.layout.annotations if "points drawn" in a.text]

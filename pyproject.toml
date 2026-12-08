@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pyxtviz"
-version = "0.0.1"
+version = "0.0.2"
 description = "Panel-data visualisation in Python: from a declared panel to a finished figure in one line, with full control of the result. Companion of pyxtpanel."
 readme = "README.md"
 license = "MIT"
@@ -37,6 +37,15 @@ classifiers = [
 [project.optional-dependencies]
 # The interactive engine (pyxtviz.interactive): pip install "pyxtviz[interactive]"
 interactive = ["plotly>=5.15"]
+# The website (python -m tools.website)
+docs = [
+    "sphinx>=8.1",
+    "pydata-sphinx-theme>=0.16",
+    "myst-parser>=4.0",
+    "sphinx-design>=0.6",
+    "sphinx-copybutton>=0.5",
+    "plotly>=5.15",
+]
 dev = [
     "pytest>=8.0",
     "pytest-cov>=5.0",
@@ -55,7 +64,9 @@ dev = [
 pyxtviz = "pyxtviz.plugin:KINDS"
 
 [project.urls]
-Homepage = "https://github.com/Kahindo048/pyxtviz"
+Homepage = "https://kahindo048.github.io/pyxtviz/"
+Documentation = "https://kahindo048.github.io/pyxtviz/"
+Changelog = "https://github.com/Kahindo048/pyxtviz/blob/main/CHANGELOG.md"
 Repository = "https://github.com/Kahindo048/pyxtviz"
 
 [tool.setuptools.packages.find]
@@ -89,6 +100,7 @@ convention = "numpy"
 "tests/**" = ["D", "ANN", "PERF", "SIM117"]   # SIM117: pytest.raises then with reads better nested
 "tools/**" = ["D", "ANN", "E501", "E731", "PERF", "SIM115", "T201", "PLR"]
 "examples/**" = ["D", "ANN"]
+"docs/website/conf.py" = ["D", "ANN"]
 "**/__init__.py" = ["D104"]
 
 [tool.ruff.format]

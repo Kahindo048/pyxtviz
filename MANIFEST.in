@@ -2,4 +2,5 @@
 # The tests, the tools and the generated gallery stay in the repository.
 include LICENSE NOTICE.md README.md CHANGELOG.md CITATION.cff CONTRIBUTING.md
 recursive-include docs *.md
+prune docs/website
 global-exclude *.py[cod] __pycache__ *.log

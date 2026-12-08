@@ -129,7 +129,7 @@ def cd_histogram(
             range=[-0.07 * top * (1 if data.highlight_labels.size else 0), top * 1.12],
             title_text=label("viz.label.cdhist_ylabel", scene.lang),
         )
-        scene.vline(0.0, theme.muted, dash="dot", width=1.2)
+        scene.vline(0.0, theme.muted, dash="dot", width=1.2, above=True)
         for i, (name, corr) in enumerate(
             zip(data.highlight_labels, data.highlight_corr, strict=True)
         ):
@@ -145,7 +145,7 @@ def cd_histogram(
                 showlegend=legend is not False,
             )
         if np.isfinite(data.average):
-            scene.vline(float(data.average), theme.ink, width=1.6)
+            scene.vline(float(data.average), theme.ink, width=1.6, above=True)
             fig.add_annotation(
                 text=label("viz.label.cdhist_mean", scene.lang, avg=data.average),
                 x=float(data.average),

@@ -145,7 +145,7 @@ def unit_card(
             row=1,
             col=2,
         )
-        scene.vline(float(data.mean), mine, width=2.5, row=1, col=2)
+        scene.vline(float(data.mean), mine, width=2.5, row=1, col=2, above=True)
         fig.update_xaxes(title_text=data.variable, row=1, col=2)
         fig.update_yaxes(title_text=label("viz.label.card_units", scene.lang), row=1, col=2)
         fig.update_layout(bargap=0)

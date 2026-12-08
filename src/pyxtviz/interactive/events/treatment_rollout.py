@@ -137,7 +137,7 @@ def treatment_rollout(
             title_text=label(ordered, scene.lang),
         )
         if sort == "event" and 0 < data.n_treated < data.n_units:  # the units never treated
-            scene.hline(data.n_treated - 0.5, theme.muted, dash="dot", width=1.0)
+            scene.hline(data.n_treated - 0.5, theme.muted, dash="dot", width=1.0, above=True)
         if legend is not False:
             keys = [
                 (label("viz.label.tr_treated", scene.lang), treated_colour, "rgba(0,0,0,0)"),

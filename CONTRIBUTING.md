@@ -41,6 +41,15 @@ python -m tools.galerie            # draw the picture of the new figure
 
 The generator creates the module in `kinds/<family>/` (with its `VizSpec`, which also declares the gallery example), its computation function in `data/` and two tests (computation against an independent result, and what is drawn). It also writes the interactive (plotly) version in `interactive/<family>/` and its structure test (`--sans-interactive` leaves them out, but every figure must have an interactive version: `xv.interactive.list_kinds()` equals `xv.list_kinds()`, and a contract test fails otherwise). It never changes or overwrites an existing file. What it writes already works (it draws the mean of a variable by period): replace the computation and the drawing, write the question and the summary (the generator marks them `TODO`, and a contract test refuses a figure that keeps one, in either engine), and complete the tests. A figure is accepted when: its computation is tested against `pyxtpanel`, pandas or Stata where an equivalent exists; its drawing is checked by structure (elements drawn, labels, limits); it works with `ax=`, in French and in English, and on a large panel; its interactive version draws the same numbers as the computation (`tests/structure/test_interactive_<name>.py`).
 
+## Website
+
+```bash
+pip install -e ".[docs]"
+python -m tools.website --serve    # build, then read it on http://127.0.0.1:8000
+```
+
+The site (<https://kahindo048.github.io/pyxtviz/>) is generated: the gallery from the registry of the figures and `docs/gallery/`, the guide from `docs/documentation.md` and `docs/interactive.md`, the API reference from the package. Only the pages of `docs/website/` are written for it. `.github/workflows/docs.yml` builds it on every pull request and publishes it when `main` changes; a Sphinx warning fails the build.
+
 ## Rules in one screen
 
 1. **One line for a finished figure, full control afterwards**: sensible defaults, the same option names everywhere, matplotlib objects returned.

@@ -52,6 +52,13 @@ HOVER_TEXT = "<b>%{text}</b><br>%{x}<br>%{y:.4g}<extra></extra>"
 #: From this many points, a cloud is drawn by the graphics card (``Scattergl``).
 WEBGL_FROM = 20_000
 
+#: A cloud of more points than this is drawn from a sample of this size: a page that holds a
+#: million points weighs tens of megabytes and the browser struggles with it.
+MAX_CLOUD_POINTS = 100_000
+
+#: Seed of that sample, written on the figure.
+CLOUD_SEED = 0
+
 #: The first character of a matplotlib hatch, as the shape of a plotly pattern.
 _PATTERNS = {"/": "/", "\\": "\\", "x": "x", "-": "-", "|": "|", "+": "+", ".": ".", "o": "."}
 
@@ -68,6 +75,10 @@ register_messages(
         },
         "viz.interactive.median": {"en": "median", "fr": "médiane"},
         "viz.interactive.mean": {"en": "mean", "fr": "moyenne"},
+        "viz.interactive.points": {
+            "en": "{shown} of {total} points drawn (seed {seed})",
+            "fr": "{shown} points sur {total} affichés (graine {seed})",
+        },
         "viz.option.size": {
             "en": "{name} must be None or a positive number of pixels, got {given!r}.",
             "fr": "{name} doit valoir None ou un nombre de pixels positif, reçu {given!r}.",
@@ -374,7 +385,14 @@ class Scene:
         )
 
     def hline(
-        self, y: float, colour: str, *, dash: str = "dot", width: float = 1.0, **where: Any
+        self,
+        y: float,
+        colour: str,
+        *,
+        dash: str = "dot",
+        width: float = 1.0,
+        above: bool = False,
+        **where: Any,
     ) -> None:
         """Draw a horizontal reference line across the plot area (zero, a base of 100).
 
@@ -388,6 +406,9 @@ class Scene:
             Plotly dash: ``"solid"``, ``"dot"``, ``"dash"``.
         width
             Width in pixels.
+        above
+            Draw the line over the marks. Bars and cells hide a line drawn under them (the
+            default, for the base of bars and for guides behind lines and points).
         **where
             ``row`` and ``col`` of the panel, when there are several.
         """
@@ -399,13 +420,20 @@ class Scene:
             x1=1,
             y0=y,
             y1=y,
-            layer="below",
+            layer="above" if above else "below",
             line={"color": colour, "width": width, "dash": dash},
             **where,
         )
 
     def vline(
-        self, x: Any, colour: str, *, dash: str = "solid", width: float = 1.0, **where: Any
+        self,
+        x: Any,
+        colour: str,
+        *,
+        dash: str = "solid",
+        width: float = 1.0,
+        above: bool = False,
+        **where: Any,
     ) -> None:
         """Draw a vertical reference line across the plot area (a base period, an event).
 
@@ -419,6 +447,9 @@ class Scene:
             Plotly dash: ``"solid"``, ``"dot"``, ``"dash"``.
         width
             Width in pixels.
+        above
+            Draw the line over the marks. Bars and cells hide a line drawn under them (the
+            default, for the base of bars and for guides behind lines and points).
         **where
             ``row`` and ``col`` of the panel, when there are several.
         """
@@ -430,7 +461,7 @@ class Scene:
             x1=x,
             y0=0,
             y1=1,
-            layer="below",
+            layer="above" if above else "below",
             line={"color": colour, "width": width, "dash": dash},
             **where,
         )
@@ -439,6 +470,10 @@ class Scene:
         self, x: Any, y: Any, colour: str, hovertemplate: str, *, name: str = "", **where: Any
     ) -> None:
         """Draw a cloud of points in the style that suits their number (size, opacity, WebGL).
+
+        Above :data:`MAX_CLOUD_POINTS` points, a sample is drawn (the same at every call, with the
+        smallest and the largest values, so that the axes keep their extent) and the panel says
+        so.  What the figure computes (lines, means, counts) still uses every point.
 
         Parameters
         ----------
@@ -453,6 +488,33 @@ class Scene:
         **where
             ``row`` and ``col`` of the panel, when there are several.
         """
+        total = int(np.size(x))
+        if total > MAX_CLOUD_POINTS:
+            x, y = np.asarray(x), np.asarray(y)
+            keep = np.random.default_rng(CLOUD_SEED).choice(
+                total, MAX_CLOUD_POINTS - 4, replace=False
+            )
+            ends = [np.argmin(x), np.argmax(x), np.argmin(y), np.argmax(y)]
+            keep = np.union1d(keep, ends)
+            x, y = x[keep], y[keep]
+            self.fig.add_annotation(
+                text=message(
+                    "viz.interactive.points",
+                    self.lang,
+                    shown=int(keep.size),
+                    total=total,
+                    seed=CLOUD_SEED,
+                ),
+                xref="x domain",
+                yref="y domain",
+                x=0.99,
+                y=0.02,
+                xanchor="right",
+                yanchor="bottom",
+                showarrow=False,
+                font={"color": self.theme.muted, "size": 11},
+                **where,
+            )
         style = point_style(int(np.size(x)))
         kind = self.fig.add_scattergl if np.size(x) >= WEBGL_FROM else self.fig.add_scatter
         kind(

@@ -106,7 +106,7 @@ def seasonality(
         x = np.arange(data.cycles.size)
         step = max(1, -(-x.size // 4))
         for phase in range(data.season):
-            where = {"row": phase // columns + 1, "col": phase % columns + 1}
+            where: dict[str, Any] = {"row": phase // columns + 1, "col": phase % columns + 1}
             fig.add_scatter(
                 x=x,
                 y=data.mean[phase],

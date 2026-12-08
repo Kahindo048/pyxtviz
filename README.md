@@ -2,7 +2,7 @@
 
 **Panel-data visualisation for Python: from a declared panel to a finished figure in one line, with full control of the result.**
 
-![Trajectories of a sample of countries, two highlighted, and the mean by year](docs/gallery/figures/lines.png)
+![Trajectories of a sample of countries, two highlighted, and the mean by year](https://raw.githubusercontent.com/Kahindo048/pyxtviz/main/docs/gallery/figures/lines.png)
 
 ```python
 xv.lines(panel, "growth", highlight=["C03", "C17"])
@@ -10,8 +10,10 @@ xv.lines(panel, "growth", highlight=["C03", "C17"])
 
 A sample of the units, two of them named, and the mean by year: one line.
 
-> **Status: 0.0.1, the first release, on PyPI.** It has the 86 figures of the catalogue, tested; the API may
-> change before 1.0. Which question, which figure: [docs/guide.md](docs/guide.md).
+> **Status: 0.0.2, on PyPI.** It has the 86 figures of the catalogue, in matplotlib and in plotly, tested;
+> the API may change before 1.0. Which question, which figure: [docs/guide.md](docs/guide.md).
+
+**Website:** <https://kahindo048.github.io/pyxtviz/> (gallery, user guide, API reference).
 
 `pyxtviz` is the visualisation companion of [`pyxtpanel`](https://github.com/Kahindo048/pyxtpanel), the
 foundation for panel-data management and tests. It aims at **50 to 100 useful graphics** for panel data
@@ -61,11 +63,11 @@ Runnable scripts: [examples/](examples/).
 
 ## Install
 
-Not published yet. From a clone of the repository, in an environment with Python 3.10 or later:
+Python 3.10 or later:
 
 ```text
-pip install -e .           # also installs pyxtpanel, numpy, pandas, scipy and matplotlib
-pip install -e ".[interactive]"   # the same, plus plotly for xv.interactive
+pip install pyxtviz                  # also installs pyxtpanel, numpy, pandas, scipy and matplotlib
+pip install "pyxtviz[interactive]"   # the same, plus plotly for xv.interactive
 ```
 
 ## Learn more

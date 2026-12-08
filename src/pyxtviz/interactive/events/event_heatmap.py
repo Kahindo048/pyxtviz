@@ -148,7 +148,7 @@ def event_heatmap(
         )
         first = int(data.steps[0])
         if first <= 0 <= int(data.steps[-1]):
-            scene.vline(-0.5, theme.ink, dash="dot", width=1.2)
+            scene.vline(-0.5, theme.ink, dash="dot", width=1.2, above=True)
         fig.update_xaxes(
             showgrid=False, title_text=label("viz.label.eh_xlabel", scene.lang, event=data.event)
         )

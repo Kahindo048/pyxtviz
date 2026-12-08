@@ -159,15 +159,18 @@ of the engine never changes what is computed, the sample of units, or the order 
 
 ## Big panels
 
-Three things keep a figure light: a figure that draws units draws the same sample of them as the
+Four things keep a figure light: a figure that draws units draws the same sample of them as the
 matplotlib figure (`sample=`, `seed=`); the many grey lines of such a figure are joined in one trace;
-and a cloud of 20 000 points or more is drawn by the graphics card (WebGL) instead of as vectors. A map
+a cloud of 20 000 points or more is drawn by the graphics card (WebGL) instead of as vectors; and a
+cloud of more than 100 000 points is drawn from a sample of 100 000 of them (the same at every call,
+with the smallest and largest values), which the panel says. This last one is a difference with the
+matplotlib figure, which draws every point; the lines, means and counts use every point in both. A map
 of a large grid is summarised in blocks of neighbouring rows and columns.
 
-Unlike the matplotlib figures, whose time on a panel of a million rows is measured by the test suite
-(see [documentation.md](documentation.md#7-big-panels)), the interactive figures have no such
-measurement yet: how fast they draw, and how fluid the page is in the browser, on a large panel is not
-established.
+The test suite builds each of the 86 interactive figures on a panel of a million rows, and bounds the
+time it takes and the size of what is sent to the browser (under 20 MB;
+`tests/integration/test_interactive_large_panels.py` gives the measures). How fluid the page is in the
+browser on such a panel is not measured.
 
 ## What is checked, and what is not
 

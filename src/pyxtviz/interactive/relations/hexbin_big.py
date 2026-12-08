@@ -102,16 +102,23 @@ def hexbin_big(
             [[0.5, -0.5], [0.5, 0.5], [0.0, 1.0], [-0.5, 0.5], [-0.5, -0.5], [0.0, -1.0]]
         ) * [w, h / 3]
         fills = sample_colorscale(scene.colorscale, list((value - low) / span))
+        hexagons = []
         for cx, cy, fill in zip(data.centre_x, data.centre_y, fills, strict=True):
             points = corners + [cx, cy]
             path = "M" + " L".join(f"{px:.10g},{py:.10g}" for px, py in points) + " Z"
-            fig.add_shape(
-                type="path",
-                path=path,
-                fillcolor=fill,
-                line={"color": fill, "width": 0.4},
-                layer="below",
+            hexagons.append(
+                {
+                    "type": "path",
+                    "xref": "x",
+                    "yref": "y",
+                    "path": path,
+                    "fillcolor": fill,
+                    "line": {"color": fill, "width": 0.4},
+                    "layer": "below",
+                }
             )
+        # all at once: one add_shape for each cell copies the others, and takes minutes
+        fig.update_layout(shapes=hexagons)
         colorbar: dict[str, Any] = {
             "title": {
                 "text": label(
