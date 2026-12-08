@@ -29,6 +29,7 @@ import os
 import posixpath
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -613,6 +614,31 @@ def home_page(text: str, source: Path, *, execute: bool) -> str:
 # ------------------------------------------------------------------ the site
 
 
+def copy_folder(origin: Path, target: Path) -> None:
+    """Copy the files of a folder, not its attributes.
+
+    On Windows a folder marked read-only (frequent on the Desktop) would give a copy that the
+    next build cannot delete.
+    """
+    target.mkdir(parents=True, exist_ok=True)
+    for item in origin.iterdir():
+        if item.name == "__pycache__":
+            continue
+        if item.is_dir():
+            copy_folder(item, target / item.name)
+        else:
+            shutil.copyfile(item, target / item.name)
+
+
+def remove_folder(path: Path) -> None:
+    """Delete a folder of a previous build, read-only parts included."""
+    if not path.exists():
+        return
+    for item in [path, *path.rglob("*")]:
+        item.chmod(item.stat().st_mode | stat.S_IWRITE)
+    shutil.rmtree(path)
+
+
 def write(path: Path, text: str) -> None:
     """Write a page, creating its folder."""
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -628,9 +654,8 @@ def annexes_page(body: str) -> str:
 
 def write_sources(source: Path, *, execute: bool = True) -> Path:
     """Write every page of the site in ``source``; ``execute=False`` runs no example."""
-    if source.exists():
-        shutil.rmtree(source)
-    shutil.copytree(STATIC, source, ignore=shutil.ignore_patterns("__pycache__"))
+    remove_folder(source)
+    copy_folder(STATIC, source)
     heights = interactive_figures(source / "_static" / "interactive") if execute else {}
     home = (STATIC / "index.md").read_text("utf-8")
     write(source / "index.md", home_page(home, source, execute=execute))
@@ -651,8 +676,8 @@ def write_sources(source: Path, *, execute: bool = True) -> Path:
     # the few lines before the first family only point to the gallery itself: not repeated
     for page, text in gallery_pages(family_texts(found["5"][1]), heights).items():
         write(source / f"{page}.md", text)
-    shutil.copytree(DOCS / "gallery" / "figures", source / "gallery" / "img")
-    shutil.copytree(DOCS / "gallery" / "themes", source / "gallery" / "themes-img")
+    copy_folder(DOCS / "gallery" / "figures", source / "gallery" / "img")
+    copy_folder(DOCS / "gallery" / "themes", source / "gallery" / "themes-img")
 
     guide = (DOCS / "guide.md").read_text(encoding="utf-8")
     write(
@@ -673,8 +698,7 @@ def build() -> Path:
     """Write the pages and run Sphinx on them; a warning is an error."""
     source = write_sources(BUILD / "source")
     html = BUILD / "html"
-    if html.exists():
-        shutil.rmtree(html)
+    remove_folder(html)
     done = subprocess.run(
         [
             sys.executable, "-m", "sphinx", "-b", "html", "-W", "--keep-going", "-q", "-j", "auto",

@@ -7,6 +7,7 @@ everywhere; the documentation workflow builds the HTML and treats a warning as a
 from __future__ import annotations
 
 import re
+import stat
 from pathlib import Path
 
 import pytest
@@ -87,6 +88,13 @@ def test_the_links_to_the_repository_name_files_that_exist(source: Path) -> None
         if not (ROOT / target).exists()
     ]
     assert not missing
+
+
+def test_a_previous_build_with_read_only_folders_is_replaced(tmp_path: Path) -> None:
+    target = website.write_sources(tmp_path / "source", execute=False)
+    (target / "gallery" / "img").chmod(stat.S_IREAD | stat.S_IEXEC)
+    website.write_sources(target, execute=False)
+    assert (target / "gallery" / "img").stat().st_mode & stat.S_IWRITE
 
 
 def test_the_home_page_is_filled(source: Path) -> None:
