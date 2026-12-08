@@ -9,7 +9,7 @@ import pyxtviz
 
 
 def test_the_package_has_a_version() -> None:
-    assert pyxtviz.__version__ == "0.0.1"
+    assert pyxtviz.__version__ == "0.0.2"
     assert pyxtviz.__all__ == [
         "__version__",
         "kind_info",
