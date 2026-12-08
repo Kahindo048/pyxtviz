@@ -29,3 +29,5 @@ desktop.ini
 /interne/
 # consignes de l'assistant de développement
 /CLAUDE.md
+# reglages locaux de l'assistant
+.claude/
