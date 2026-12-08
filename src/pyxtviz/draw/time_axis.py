@@ -51,15 +51,16 @@ def time_values(calendar: CalendarLike, positions: Sequence[int] | np.ndarray) -
     Returns
     -------
     numpy.ndarray
-        ``datetime64`` for a dated calendar, integers for a calendar of plain integers; an empty
-        float array when there is no position.
+        ``datetime64[ms]`` for a dated calendar, integers for a calendar of plain integers; an
+        empty float array when there is no position.  Milliseconds, not nanoseconds: one value of a
+        ``datetime64[ns]`` becomes a whole number outside numpy (plotly would write it as such).
     """
     positions = np.asarray(positions, dtype=np.int64)
     if positions.size == 0:
         return np.empty(0)
-    if calendar.freq is not None:
-        return np.asarray(calendar.datetimes(positions).to_numpy())
-    return np.asarray(calendar.values(positions).to_numpy())
+    stamps = calendar.datetimes if calendar.freq is not None else calendar.values
+    values = np.asarray(stamps(positions).to_numpy())
+    return values.astype("datetime64[ms]") if values.dtype.kind == "M" else values
 
 
 def time_axis_values(calendar: CalendarLike, positions: Sequence[int] | np.ndarray) -> np.ndarray:
