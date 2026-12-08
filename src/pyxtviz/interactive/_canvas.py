@@ -374,7 +374,14 @@ class Scene:
         )
 
     def hline(
-        self, y: float, colour: str, *, dash: str = "dot", width: float = 1.0, **where: Any
+        self,
+        y: float,
+        colour: str,
+        *,
+        dash: str = "dot",
+        width: float = 1.0,
+        above: bool = False,
+        **where: Any,
     ) -> None:
         """Draw a horizontal reference line across the plot area (zero, a base of 100).
 
@@ -388,6 +395,9 @@ class Scene:
             Plotly dash: ``"solid"``, ``"dot"``, ``"dash"``.
         width
             Width in pixels.
+        above
+            Draw the line over the marks. Bars and cells hide a line drawn under them (the
+            default, for the base of bars and for guides behind lines and points).
         **where
             ``row`` and ``col`` of the panel, when there are several.
         """
@@ -399,13 +409,20 @@ class Scene:
             x1=1,
             y0=y,
             y1=y,
-            layer="below",
+            layer="above" if above else "below",
             line={"color": colour, "width": width, "dash": dash},
             **where,
         )
 
     def vline(
-        self, x: Any, colour: str, *, dash: str = "solid", width: float = 1.0, **where: Any
+        self,
+        x: Any,
+        colour: str,
+        *,
+        dash: str = "solid",
+        width: float = 1.0,
+        above: bool = False,
+        **where: Any,
     ) -> None:
         """Draw a vertical reference line across the plot area (a base period, an event).
 
@@ -419,6 +436,9 @@ class Scene:
             Plotly dash: ``"solid"``, ``"dot"``, ``"dash"``.
         width
             Width in pixels.
+        above
+            Draw the line over the marks. Bars and cells hide a line drawn under them (the
+            default, for the base of bars and for guides behind lines and points).
         **where
             ``row`` and ``col`` of the panel, when there are several.
         """
@@ -430,7 +450,7 @@ class Scene:
             x1=x,
             y0=0,
             y1=1,
-            layer="below",
+            layer="above" if above else "below",
             line={"color": colour, "width": width, "dash": dash},
             **where,
         )

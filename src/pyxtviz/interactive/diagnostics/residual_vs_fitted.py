@@ -104,7 +104,7 @@ def residual_vs_fitted(
             strong,
             opacity=0.15,
         )
-        scene.hline(0.0, theme.ink, dash="solid", width=1.4)
+        scene.hline(0.0, theme.ink, dash="solid", width=1.4, above=True)
         bar = np.isfinite(data.bin_se)
         fig.add_scatter(
             x=data.bin_x,

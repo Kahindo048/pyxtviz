@@ -98,7 +98,7 @@ def slope_by_unit(
         )
         for value, dash, colour in marks:
             if np.isfinite(value):
-                scene.vline(float(value), colour, dash=dash, width=1.8)
+                scene.vline(float(value), colour, dash=dash, width=1.8, above=True)
         fig.update_layout(bargap=0)
         fig.update_xaxes(
             title_text=label("viz.label.sbu_x", scene.lang, y=data.y_name, x=data.x_name)

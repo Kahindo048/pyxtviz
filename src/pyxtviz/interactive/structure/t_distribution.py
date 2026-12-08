@@ -86,7 +86,7 @@ def t_distribution(
         if not data.balanced:  # the mean is the balanced case when the panel is balanced
             marks.append((data.t_mean, "dot", theme.muted, "left", "viz.label.tdist_mean", 0.89))
         for x, dash, colour, align, key, level in marks:
-            scene.vline(x, colour, dash=dash, width=1.2)
+            scene.vline(x, colour, dash=dash, width=1.2, above=True)
             fig.add_annotation(
                 text=label(key, scene.lang, n=data.n_periods, mean=data.t_mean),
                 xref="x",
