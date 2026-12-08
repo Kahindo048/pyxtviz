@@ -4,6 +4,9 @@ All notable changes are recorded here. The project follows [Semantic Versioning]
 
 ## [Unreleased]
 
+### Changed
+- CI: a job `CI success`, green only when every blocking job of the CI is, so that the protection of `main` requires one check whatever the matrix of the tests.
+
 ## [0.0.2] - 2026-12-08
 
 ### Added
